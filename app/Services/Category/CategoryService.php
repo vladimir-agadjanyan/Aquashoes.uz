@@ -19,19 +19,25 @@ class CategoryService
 
     public function create(CreateCategoryData $data): CategoryData
     {
+        $russianTranslation = collect($data->translations)
+            ->firstWhere('locale', 'ru');
+
         $data = new CreateCategoryData(
-            name: $data->name,
-            locale: $data->locale,
-            description: $data->description,
+            translations: $data->translations,
             isActive: $data->isActive,
             sortOrder: $data->sortOrder,
-            slug: Str::slug($data->name),
+            slug: Str::slug($russianTranslation->name),
         );
 
         $category = DB::transaction(function () use ($data) {
             $category = $this->categoryRepository->create($data);
 
-            $this->categoryTranslationRepository->create(categoryId: $category->id, data: $data);
+            foreach ($data->translations as $translation) {
+                $this->categoryTranslationRepository->create(
+                    categoryId: $category->id,
+                    data: $translation,
+                );
+            }
 
             return $category;
         });
@@ -46,14 +52,15 @@ class CategoryService
 
     public function update(UpdateCategoryData $data): CategoryData
     {
+        $russianTranslation = collect($data->translations)
+            ->firstWhere('locale', 'ru');
+
         $data = new UpdateCategoryData(
             id: $data->id,
-            name: $data->name,
-            locale: $data->locale,
-            description: $data->description,
+            translations: $data->translations,
             isActive: $data->isActive,
             sortOrder: $data->sortOrder,
-            slug: Str::slug($data->name),
+            slug: Str::slug($russianTranslation->name),
         );
 
         $category = DB::transaction(function () use ($data) {
@@ -64,16 +71,18 @@ class CategoryService
                 data: $data,
             );
 
-            $translation = $this->categoryTranslationRepository
-                ->findByCategoryAndLocale(
-                    categoryId: $category->id,
-                    locale: $data->locale,
-                );
+            foreach ($data->translations as $translation) {
+                $categoryTranslation = $this->categoryTranslationRepository
+                    ->findByCategoryAndLocale(
+                        categoryId: $category->id,
+                        locale: $translation->locale,
+                    );
 
-            $this->categoryTranslationRepository->update(
-                categoryTranslation: $translation,
-                data: $data,
-            );
+                $this->categoryTranslationRepository->update(
+                    categoryTranslation: $categoryTranslation,
+                    data: $translation,
+                );
+            }
 
             return $category;
         });
@@ -101,7 +110,7 @@ class CategoryService
     public function delete(int $id): void
     {
         $category = $this->categoryRepository->find($id);
-    
+
         $this->categoryRepository->delete($category);
     }
 }

@@ -12,7 +12,7 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $adminRole = Role::where('name', 'admin')->firstOrFail();
-        
+
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL')],
             [

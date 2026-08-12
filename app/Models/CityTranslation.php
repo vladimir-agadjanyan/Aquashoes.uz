@@ -13,7 +13,7 @@ class CityTranslation extends Model
     protected $fillable = [
         'city_id',
         'locale',
-        'name'
+        'name',
     ];
 
     public function city(): BelongsTo

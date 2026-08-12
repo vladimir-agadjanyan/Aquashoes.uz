@@ -9,7 +9,5 @@ final readonly class CategoryData
         public string $slug,
         public bool $isActive,
         public int $sortOrder,
-    )
-    {
-    }
+    ) {}
 }

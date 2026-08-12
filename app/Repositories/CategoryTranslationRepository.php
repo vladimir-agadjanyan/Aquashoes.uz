@@ -2,16 +2,16 @@
 
 namespace App\Repositories;
 
-use App\DTO\Category\CreateCategoryData;
-use App\DTO\Category\UpdateCategoryData;
+use App\DTO\Category\CategoryTranslationData;
 use App\Models\CategoryTranslation;
 
 class CategoryTranslationRepository
 {
-    public function __construct(private readonly CategoryTranslation $categoryTranslation)
-    {}
+    public function __construct(
+        private readonly CategoryTranslation $categoryTranslation
+    ) {}
 
-    public function create(int $categoryId, CreateCategoryData $data): CategoryTranslation
+    public function create(int $categoryId, CategoryTranslationData $data): CategoryTranslation
     {
         return $this->categoryTranslation->create([
             'category_id' => $categoryId,
@@ -21,7 +21,7 @@ class CategoryTranslationRepository
         ]);
     }
 
-    public function update(CategoryTranslation $categoryTranslation, UpdateCategoryData $data): CategoryTranslation
+    public function update(CategoryTranslation $categoryTranslation, CategoryTranslationData $data): CategoryTranslation
     {
         $categoryTranslation->update([
             'locale' => $data->locale,

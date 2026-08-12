@@ -8,8 +8,7 @@ use App\Models\Category;
 
 class CategoryRepository
 {
-    public function __construct(private readonly Category $category)
-    {}
+    public function __construct(private readonly Category $category) {}
 
     public function create(CreateCategoryData $data): Category
     {
