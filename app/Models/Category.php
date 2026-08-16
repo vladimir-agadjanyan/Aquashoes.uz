@@ -20,4 +20,9 @@ class Category extends Model
     {
         return $this->hasMany(CategoryTranslation::class);
     }
+
+    public function productions(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
 }

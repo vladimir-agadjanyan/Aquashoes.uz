@@ -9,7 +9,6 @@ final readonly class CreateCategoryData
      */
     public function __construct(
         public array $translations,
-        public bool $isActive,
         public int $sortOrder,
         public ?string $slug = null,
 

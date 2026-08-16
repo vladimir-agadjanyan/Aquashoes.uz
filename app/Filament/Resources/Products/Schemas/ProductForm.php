@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Filament\Resources\Products\Schemas;
+
+use App\Models\ProductColor;
+use App\Models\ProductSize;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
+
+class ProductForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Select::make('category_id')
+                    ->label('Категория')
+                    ->relationship('category', 'slug')
+                    ->getOptionLabelFromRecordUsing(
+                        fn ($record) => $record->translations
+                            ->firstWhere('locale', 'ru')
+                            ?->name
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+
+                Tabs::make('Translations')
+                    ->tabs([
+                        Tabs\Tab::make('Русский')
+                            ->schema([
+                                TextInput::make('translations.ru.name')
+                                    ->label('Название')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                Textarea::make('translations.ru.description')
+                                    ->label('Описание')
+                                    ->required()
+                                    ->rows(4),
+                            ]),
+
+                        Tabs\Tab::make('O‘zbekcha')
+                            ->schema([
+                                TextInput::make('translations.uz.name')
+                                    ->label('Название')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                Textarea::make('translations.uz.description')
+                                    ->label('Описание')
+                                    ->required()
+                                    ->rows(4),
+                            ]),
+
+                        Tabs\Tab::make('English')
+                            ->schema([
+                                TextInput::make('translations.en.name')
+                                    ->label('Название')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                Textarea::make('translations.en.description')
+                                    ->label('Описание')
+                                    ->required()
+                                    ->rows(4),
+                            ]),
+                    ])
+                    ->columnSpanFull(),
+
+                Repeater::make('variants')
+                    ->label('Варианты товара')
+                    ->schema([
+                        Select::make('product_color_id')
+                            ->label('Цвет')
+                            ->options(
+                                ProductColor::query()
+                                    ->with('translations')
+                                    ->get()
+                                    ->mapWithKeys(
+                                        fn (ProductColor $color) => [
+                                            $color->id => $color->translations
+                                                ->firstWhere('locale', 'ru')
+                                                ?->name,
+                                        ]
+                                    )
+                                    ->toArray()
+                            )
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        Select::make('product_size_id')
+                            ->label('Размер')
+                            ->options(
+                                ProductSize::query()
+                                    ->orderBy('sort_order', 'asc')
+                                    ->get()
+                                    ->mapWithKeys(
+                                        fn (ProductSize $size) => [
+                                            $size->id => $size->name,
+                                        ]
+                                    )
+                                    ->toArray()
+                            )
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        TextInput::make('sku')
+                            ->label('SKU')
+                            ->required()
+                            ->maxLength(255),
+
+                        TextInput::make('stock')
+                            ->label('Остаток')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->default(0)
+                            ->required(),
+                        Toggle::make('is_active')
+                            ->label('Активен')
+                            ->default(true),
+                    ])
+                    ->columns(4)
+                    ->defaultItems(1)
+                    ->addActionLabel('Добавить вариант')
+                    ->columnSpanFull(),
+            ]);
+    }
+}

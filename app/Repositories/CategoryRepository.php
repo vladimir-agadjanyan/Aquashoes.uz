@@ -14,7 +14,6 @@ class CategoryRepository
     {
         return $this->category->create([
             'slug' => $data->slug,
-            'is_active' => $data->isActive,
             'sort_order' => $data->sortOrder,
         ]);
     }
@@ -23,7 +22,6 @@ class CategoryRepository
     {
         $category->update([
             'slug' => $data->slug,
-            'is_active' => $data->isActive,
             'sort_order' => $data->sortOrder,
         ]);
 

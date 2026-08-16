@@ -28,7 +28,6 @@ class CreateCategory extends CreateRecord
 
         $categoryData = new CreateCategoryData(
             translations: $translations,
-            isActive: $data['is_active'],
             sortOrder: $data['sort_order'],
         );
 

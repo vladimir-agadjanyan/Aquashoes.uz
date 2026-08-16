@@ -58,7 +58,6 @@ class EditCategory extends EditRecord
         $categoryData = new UpdateCategoryData(
             id: $record->id,
             translations: $translations,
-            isActive: $data['is_active'],
             sortOrder: $data['sort_order'],
         );
 

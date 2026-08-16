@@ -8,7 +8,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,11 +30,7 @@ class CategoriesTable
                         fn (Category $record) => $record->translations
                             ->firstWhere('locale', 'ru')
                             ?->name
-                    )
-                    ->searchable(),
-
-                ToggleColumn::make('is_active')
-                    ->label('Активна'),
+                    ),
 
                 TextColumn::make('created_at')
                     ->label('Создана')

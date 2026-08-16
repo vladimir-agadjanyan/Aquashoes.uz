@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Categories\Schemas;
 
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Schema;
 
@@ -25,7 +24,6 @@ class CategoryForm
 
                                 Textarea::make('translations.ru.description')
                                     ->label('Описание')
-                                    ->required()
                                     ->rows(4),
                             ]),
 
@@ -38,7 +36,6 @@ class CategoryForm
 
                                 Textarea::make('translations.uz.description')
                                     ->label('Описание')
-                                    ->required()
                                     ->rows(4),
                             ]),
 
@@ -51,7 +48,6 @@ class CategoryForm
 
                                 Textarea::make('translations.en.description')
                                     ->label('Описание')
-                                    ->required()
                                     ->rows(4),
                             ]),
                     ])
@@ -65,10 +61,6 @@ class CategoryForm
                     ->required()
                     ->columnSpanFull(),
 
-                Toggle::make('is_active')
-                    ->label('Активна')
-                    ->default(true)
-                    ->columnSpanFull(),
             ]);
     }
 }

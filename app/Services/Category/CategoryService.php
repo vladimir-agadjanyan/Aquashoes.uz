@@ -24,7 +24,6 @@ class CategoryService
 
         $data = new CreateCategoryData(
             translations: $data->translations,
-            isActive: $data->isActive,
             sortOrder: $data->sortOrder,
             slug: Str::slug($russianTranslation->name),
         );
@@ -45,7 +44,6 @@ class CategoryService
         return new CategoryData(
             id: $category->id,
             slug: $category->slug,
-            isActive: $category->is_active,
             sortOrder: $category->sort_order,
         );
     }
@@ -58,7 +56,6 @@ class CategoryService
         $data = new UpdateCategoryData(
             id: $data->id,
             translations: $data->translations,
-            isActive: $data->isActive,
             sortOrder: $data->sortOrder,
             slug: Str::slug($russianTranslation->name),
         );
@@ -90,7 +87,6 @@ class CategoryService
         return new CategoryData(
             id: $category->id,
             slug: $category->slug,
-            isActive: $category->is_active,
             sortOrder: $category->sort_order,
         );
     }
@@ -102,7 +98,6 @@ class CategoryService
         return new CategoryData(
             id: $category->id,
             slug: $category->slug,
-            isActive: $category->is_active,
             sortOrder: $category->sort_order,
         );
     }

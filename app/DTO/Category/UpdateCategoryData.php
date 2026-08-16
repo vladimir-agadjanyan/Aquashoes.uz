@@ -10,7 +10,6 @@ final readonly class UpdateCategoryData
     public function __construct(
         public int $id,
         public array $translations,
-        public bool $isActive,
         public int $sortOrder,
         public ?string $slug = null,
     ) {}
