@@ -103,13 +103,41 @@ class EditProduct extends EditRecord
                 ->where('path', $path)
                 ->first();
 
+            $extension = strtolower(
+                pathinfo($path, PATHINFO_EXTENSION)
+            );
+
+            $type = in_array($extension, [
+                'mp4',
+                'mov',
+                'webm',
+            ], true)
+                ? 'video'
+                : 'image';
+
             $media[] = new ProductMediaData(
                 id: $existingMedia?->id,
                 productId: $record->id,
-                type: 'image',
+                type: $type,
                 path: $path,
                 sortOrder: $sortOrder,
-                isMain: $sortOrder === 0,
+                isMain: false,
+            );
+        }
+
+        $mainImageIndex = collect($media)
+            ->search(
+                fn (ProductMediaData $media) => $media->type === 'image'
+            );
+
+        if ($mainImageIndex !== false) {
+            $media[$mainImageIndex] = new ProductMediaData(
+                id: $media[$mainImageIndex]->id,
+                productId: $media[$mainImageIndex]->productId,
+                type: $media[$mainImageIndex]->type,
+                path: $media[$mainImageIndex]->path,
+                sortOrder: $media[$mainImageIndex]->sortOrder,
+                isMain: true,
             );
         }
 

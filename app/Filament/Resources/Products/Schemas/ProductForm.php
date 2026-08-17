@@ -75,14 +75,23 @@ class ProductForm
                     ->columnSpanFull(),
 
                 FileUpload::make('media')
-                    ->label('Фотографии товара')
-                    ->image()
+                    ->label('Фотографии и видео товара')
                     ->multiple()
                     ->reorderable()
                     ->appendFiles()
-                    ->imageEditor()
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'video/mp4',
+                        'video/quicktime',
+                        'video/webm',
+                    ])
                     ->disk('public')
                     ->directory('products')
+                    ->panelLayout('grid')
+                    ->imagePreviewHeight('180')
+                    ->removeUploadedFileButtonPosition('top-right')
                     ->columnSpanFull(),
 
                 Repeater::make('variants')

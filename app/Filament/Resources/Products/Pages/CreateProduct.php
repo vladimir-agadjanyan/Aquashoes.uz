@@ -44,15 +44,34 @@ class CreateProduct extends CreateRecord
         }
 
         $media = [];
+        $imageFound = false;
 
         foreach ($data['media'] ?? [] as $sortOrder => $path) {
+            $extension = strtolower(
+                pathinfo($path, PATHINFO_EXTENSION)
+            );
+
+            $type = in_array($extension, [
+                'mp4',
+                'mov',
+                'webm',
+            ], true)
+                ? 'video'
+                : 'image';
+
+            $isMain = $type === 'image' && ! $imageFound;
+
+            if ($isMain) {
+                $imageFound = true;
+            }
+
             $media[] = new ProductMediaData(
                 id: null,
                 productId: null,
-                type: 'image',
+                type: $type,
                 path: $path,
                 sortOrder: $sortOrder,
-                isMain: $sortOrder === 0,
+                isMain: $isMain,
             );
         }
 
