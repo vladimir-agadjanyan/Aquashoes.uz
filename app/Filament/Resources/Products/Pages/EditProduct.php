@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\DTO\Product\ProductMediaData;
 use App\DTO\Product\ProductTranslationData;
 use App\DTO\Product\ProductVariantData;
 use App\DTO\Product\UpdateProductData;
@@ -41,6 +42,13 @@ class EditProduct extends EditRecord
             ],
         ];
 
+        $data['media'] = $this->record
+            ->media()
+            ->orderBy('sort_order')
+            ->pluck('path')
+            ->values()
+            ->all();
+
         $data['variants'] = ProductVariant::query()
             ->where('product_id', $this->record->id)
             ->orderBy('sort_order')
@@ -59,8 +67,10 @@ class EditProduct extends EditRecord
         return $data;
     }
 
-    protected function handleRecordUpdate(Model $record, array $data): Model
-    {
+    protected function handleRecordUpdate(
+        Model $record,
+        array $data
+    ): Model {
         $translations = [];
 
         foreach ($data['translations'] as $locale => $translation) {
@@ -85,11 +95,30 @@ class EditProduct extends EditRecord
             );
         }
 
+        $media = [];
+
+        foreach ($data['media'] ?? [] as $sortOrder => $path) {
+            $existingMedia = $record
+                ->media()
+                ->where('path', $path)
+                ->first();
+
+            $media[] = new ProductMediaData(
+                id: $existingMedia?->id,
+                productId: $record->id,
+                type: 'image',
+                path: $path,
+                sortOrder: $sortOrder,
+                isMain: $sortOrder === 0,
+            );
+        }
+
         $productData = new UpdateProductData(
             id: $record->id,
             categoryId: (int) $data['category_id'],
             translations: $translations,
             variants: $variants,
+            media: $media,
             isActive: $record->is_active,
             sortOrder: $record->sort_order,
             slug: Str::slug($data['translations']['ru']['name']),

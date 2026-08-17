@@ -11,15 +11,15 @@ class ProductMedia extends Model
     use HasFactory;
 
     protected $fillable = [
-        'product_variant_id',
+        'product_id',
         'type',
         'path',
         'sort_order',
         'is_main',
     ];
 
-    public function productVariant(): BelongsTo
+    public function product(): BelongsTo
     {
-        return $this->beLongsTo(ProductVariant::class);
+        return $this->beLongsTo(Product::class);
     }
 }

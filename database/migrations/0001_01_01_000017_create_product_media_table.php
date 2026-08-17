@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('product_media', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('product_variant_id')
-                ->constrained('product_variants')
+            $table->foreignId('product_id')
+                ->constrained('products')
                 ->cascadeOnUpdate()
                 ->cascadeOnDelete();
 

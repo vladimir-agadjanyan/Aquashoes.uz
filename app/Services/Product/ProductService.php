@@ -4,7 +4,9 @@ namespace App\Services\Product;
 
 use App\DTO\Product\CreateProductData;
 use App\DTO\Product\ProductData;
+use App\DTO\Product\ProductMediaData;
 use App\DTO\Product\UpdateProductData;
+use App\Repositories\ProductMediaRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProductTranslationRepository;
 use App\Repositories\ProductVariantRepository;
@@ -17,6 +19,7 @@ class ProductService
         private readonly ProductRepository $productRepository,
         private readonly ProductTranslationRepository $productTranslationRepository,
         private readonly ProductVariantRepository $productVariantRepository,
+        private readonly ProductMediaRepository $productMediaRepository,
     ) {}
 
     public function create(CreateProductData $data): ProductData
@@ -28,6 +31,7 @@ class ProductService
             categoryId: $data->categoryId,
             translations: $data->translations,
             variants: $data->variants,
+            media: $data->media,
             isActive: $data->isActive,
             sortOrder: $data->sortOrder,
             slug: $data->slug ?: Str::slug($russianTranslation->name),
@@ -48,6 +52,19 @@ class ProductService
                     productId: $product->id,
                     data: $variant,
                 );
+            }
+
+            foreach ($data->media as $media) {
+                $mediaData = new ProductMediaData(
+                    id: null,
+                    productId: $product->id,
+                    type: $media->type,
+                    path: $media->path,
+                    sortOrder: $media->sortOrder,
+                    isMain: $media->isMain,
+                );
+
+                $this->productMediaRepository->create($mediaData);
             }
 
             return $product;
@@ -126,6 +143,54 @@ class ProductService
                     );
 
                     $this->productVariantRepository->delete($productVariant);
+                }
+            }
+
+            $existingMedia = $this->productMediaRepository
+                ->getByProductId($product->id);
+
+            $updatedMediaIds = [];
+
+            foreach ($data->media as $media) {
+                if ($media->id === null) {
+                    $createdMedia = $this->productMediaRepository->create(
+                        new ProductMediaData(
+                            id: null,
+                            productId: $product->id,
+                            type: $media->type,
+                            path: $media->path,
+                            sortOrder: $media->sortOrder,
+                            isMain: $media->isMain,
+                        )
+                    );
+
+                    $updatedMediaIds[] = $createdMedia->id;
+
+                    continue;
+                }
+
+                $productMedia = $this->productMediaRepository->find(
+                    $media->id
+                );
+
+                $this->productMediaRepository->update(
+                    productMedia: $productMedia,
+                    data: new ProductMediaData(
+                        id: $productMedia->id,
+                        productId: $product->id,
+                        type: $media->type,
+                        path: $media->path,
+                        sortOrder: $media->sortOrder,
+                        isMain: $media->isMain,
+                    ),
+                );
+
+                $updatedMediaIds[] = $media->id;
+            }
+
+            foreach ($existingMedia as $media) {
+                if (! in_array($media->id, $updatedMediaIds, true)) {
+                    $this->productMediaRepository->delete($media);
                 }
             }
 

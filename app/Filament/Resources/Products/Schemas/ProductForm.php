@@ -4,9 +4,10 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\ProductColor;
 use App\Models\ProductSize;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
@@ -39,10 +40,10 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
-                                Textarea::make('translations.ru.description')
+                                RichEditor::make('translations.ru.description')
                                     ->label('Описание')
                                     ->required()
-                                    ->rows(4),
+                                    ->columnSpanFull(),
                             ]),
 
                         Tabs\Tab::make('O‘zbekcha')
@@ -52,10 +53,10 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
-                                Textarea::make('translations.uz.description')
+                                RichEditor::make('translations.uz.description')
                                     ->label('Описание')
                                     ->required()
-                                    ->rows(4),
+                                    ->columnSpanFull(),
                             ]),
 
                         Tabs\Tab::make('English')
@@ -65,12 +66,23 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
-                                Textarea::make('translations.en.description')
+                                RichEditor::make('translations.en.description')
                                     ->label('Описание')
                                     ->required()
-                                    ->rows(4),
+                                    ->columnSpanFull(),
                             ]),
                     ])
+                    ->columnSpanFull(),
+
+                FileUpload::make('media')
+                    ->label('Фотографии товара')
+                    ->image()
+                    ->multiple()
+                    ->reorderable()
+                    ->appendFiles()
+                    ->imageEditor()
+                    ->disk('public')
+                    ->directory('products')
                     ->columnSpanFull(),
 
                 Repeater::make('variants')
@@ -124,6 +136,7 @@ class ProductForm
                             ->minValue(0)
                             ->default(0)
                             ->required(),
+
                         Toggle::make('is_active')
                             ->label('Активен')
                             ->default(true),

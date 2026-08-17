@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\DTO\Product\CreateProductData;
+use App\DTO\Product\ProductMediaData;
 use App\DTO\Product\ProductTranslationData;
 use App\DTO\Product\ProductVariantData;
 use App\Filament\Resources\Products\ProductResource;
@@ -32,19 +33,34 @@ class CreateProduct extends CreateRecord
 
         foreach ($data['variants'] ?? [] as $variant) {
             $variants[] = new ProductVariantData(
-                productColorId: $variant['product_color_id'],
-                productSizeId: $variant['product_size_id'],
+                id: null,
+                productColorId: (int) $variant['product_color_id'],
+                productSizeId: (int) $variant['product_size_id'],
                 sku: $variant['sku'],
-                stock: $variant['stock'],
-                isActive: true,
+                stock: (int) $variant['stock'],
+                isActive: (bool) ($variant['is_active'] ?? true),
                 sortOrder: 0,
             );
         }
 
+        $media = [];
+
+        foreach ($data['media'] ?? [] as $sortOrder => $path) {
+            $media[] = new ProductMediaData(
+                id: null,
+                productId: null,
+                type: 'image',
+                path: $path,
+                sortOrder: $sortOrder,
+                isMain: $sortOrder === 0,
+            );
+        }
+
         $productData = new CreateProductData(
-            categoryId: $data['category_id'],
+            categoryId: (int) $data['category_id'],
             translations: $translations,
             variants: $variants,
+            media: $media,
             isActive: true,
             sortOrder: 0,
             slug: Str::slug($data['translations']['ru']['name']),
