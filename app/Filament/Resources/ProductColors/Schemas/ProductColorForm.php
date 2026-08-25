@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductColors\Schemas;
 
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
@@ -39,6 +40,11 @@ class ProductColorForm
                                     ->maxLength(255),
                             ]),
                     ])
+                    ->columnSpanFull(),
+
+                ColorPicker::make('hex')
+                    ->label('Цвет')
+                    ->required()
                     ->columnSpanFull(),
 
                 TextInput::make('sort_order')

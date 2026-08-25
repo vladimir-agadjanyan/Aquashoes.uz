@@ -20,10 +20,12 @@ class ProductsTable
             ->modifyQueryUsing(
                 fn (Builder $query) => $query->with('translations')
             )
+            ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('id')
                     ->label('ID')
                     ->sortable(),
+
                 TextColumn::make('name_ru')
                     ->label('Название')
                     ->state(

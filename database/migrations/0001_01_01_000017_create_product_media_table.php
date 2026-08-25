@@ -16,6 +16,12 @@ return new class extends Migration
                 ->cascadeOnUpdate()
                 ->cascadeOnDelete();
 
+            $table->foreignId('product_color_id')
+                ->nullable()
+                ->constrained('product_colors')
+                ->cascadeOnUpdate()
+                ->restrictOnDelete();
+
             $table->string('type', 20);
             $table->string('path');
             $table->unsignedInteger('sort_order')->default(0);

@@ -6,6 +6,7 @@ use App\DTO\Product\ProductMediaData;
 use App\DTO\Product\ProductTranslationData;
 use App\DTO\Product\ProductVariantData;
 use App\DTO\Product\UpdateProductData;
+use App\DTO\ProductPrice\UpdateProductPriceData;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use App\Models\ProductTranslation;
@@ -64,6 +65,21 @@ class EditProduct extends EditRecord
             ->values()
             ->all();
 
+        $data['prices'] = $this->record
+            ->prices()
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn ($price) => [
+                'id' => $price->id,
+                'min_quantity' => $price->min_quantity,
+                'max_quantity' => $price->max_quantity,
+                'price' => $price->price,
+                'sale_price' => $price->sale_price,
+                'is_active' => $price->is_active,
+            ])
+            ->values()
+            ->all();
+
         return $data;
     }
 
@@ -85,7 +101,9 @@ class EditProduct extends EditRecord
 
         foreach ($data['variants'] ?? [] as $variant) {
             $variants[] = new ProductVariantData(
-                id: isset($variant['id']) ? (int) $variant['id'] : null,
+                id: isset($variant['id'])
+                    ? (int) $variant['id']
+                    : null,
                 productColorId: (int) $variant['product_color_id'],
                 productSizeId: (int) $variant['product_size_id'],
                 sku: $variant['sku'],
@@ -141,12 +159,36 @@ class EditProduct extends EditRecord
             );
         }
 
+        $prices = [];
+
+        foreach ($data['prices'] ?? [] as $sortOrder => $price) {
+            $prices[] = new UpdateProductPriceData(
+                id: isset($price['id'])
+                    ? (int) $price['id']
+                    : 0,
+                productId: $record->id,
+                minQuantity: (int) $price['min_quantity'],
+                maxQuantity: isset($price['max_quantity'])
+                    && $price['max_quantity'] !== ''
+                    ? (int) $price['max_quantity']
+                    : null,
+                price: (float) $price['price'],
+                salePrice: isset($price['sale_price'])
+                    && $price['sale_price'] !== ''
+                    ? (float) $price['sale_price']
+                    : null,
+                isActive: (bool) ($price['is_active'] ?? true),
+                sortOrder: $sortOrder,
+            );
+        }
+
         $productData = new UpdateProductData(
             id: $record->id,
             categoryId: (int) $data['category_id'],
             translations: $translations,
             variants: $variants,
             media: $media,
+            prices: $prices,
             isActive: $record->is_active,
             sortOrder: $record->sort_order,
             slug: Str::slug($data['translations']['ru']['name']),

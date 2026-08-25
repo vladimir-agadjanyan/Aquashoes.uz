@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Products\Schemas;
 use App\Models\ProductColor;
 use App\Models\ProductSize;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -92,6 +93,50 @@ class ProductForm
                     ->panelLayout('grid')
                     ->imagePreviewHeight('180')
                     ->removeUploadedFileButtonPosition('top-right')
+                    ->columnSpanFull(),
+
+                Repeater::make('prices')
+                    ->label('Цены по количеству')
+                    ->schema([
+                        Hidden::make('id'),
+
+                        TextInput::make('min_quantity')
+                            ->label('От количества')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->required(),
+
+                        TextInput::make('max_quantity')
+                            ->label('До количества')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->nullable()
+                            ->helperText('Оставьте пустым для последнего диапазона'),
+
+                        TextInput::make('price')
+                            ->label('Цена')
+                            ->numeric()
+                            ->minValue(0)
+                            ->step(0.01)
+                            ->required(),
+
+                        TextInput::make('sale_price')
+                            ->label('Цена со скидкой')
+                            ->numeric()
+                            ->minValue(0)
+                            ->step(0.01)
+                            ->nullable(),
+
+                        Toggle::make('is_active')
+                            ->label('Активна')
+                            ->default(true),
+                    ])
+                    ->columns(5)
+                    ->defaultItems(1)
+                    ->addActionLabel('Добавить диапазон')
+                    ->reorderable()
                     ->columnSpanFull(),
 
                 Repeater::make('variants')

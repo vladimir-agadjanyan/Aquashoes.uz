@@ -12,6 +12,7 @@ class ProductColor extends Model
 
     protected $fillable = [
         'slug',
+        'hex',
         'is_active',
         'sort_order',
     ];
@@ -24,5 +25,24 @@ class ProductColor extends Model
     public function productVariant(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
+    }
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function products()
+    {
+        return $this->belongsToMany(
+            Product::class,
+            'product_variants',
+            'product_color_id',
+            'product_id'
+        )->distinct();
+    }
+
+    public function media()
+    {
+        return $this->hasMany(ProductMedia::class);
     }
 }

@@ -6,10 +6,14 @@ use App\DTO\Product\CreateProductData;
 use App\DTO\Product\ProductData;
 use App\DTO\Product\ProductMediaData;
 use App\DTO\Product\UpdateProductData;
+use App\DTO\ProductPrice\CreateProductPriceData;
+use App\DTO\ProductPrice\UpdateProductPriceData;
 use App\Repositories\ProductMediaRepository;
+use App\Repositories\ProductPriceRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProductTranslationRepository;
 use App\Repositories\ProductVariantRepository;
+use App\Services\ProductPrice\ProductPriceService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,6 +24,8 @@ class ProductService
         private readonly ProductTranslationRepository $productTranslationRepository,
         private readonly ProductVariantRepository $productVariantRepository,
         private readonly ProductMediaRepository $productMediaRepository,
+        private readonly ProductPriceRepository $productPriceRepository,
+        private readonly ProductPriceService $productPriceService,
     ) {}
 
     public function create(CreateProductData $data): ProductData
@@ -32,6 +38,7 @@ class ProductService
             translations: $data->translations,
             variants: $data->variants,
             media: $data->media,
+            prices: $data->prices,
             isActive: $data->isActive,
             sortOrder: $data->sortOrder,
             slug: $data->slug ?: Str::slug($russianTranslation->name),
@@ -67,6 +74,29 @@ class ProductService
                 $this->productMediaRepository->create($mediaData);
             }
 
+            $prices = [];
+
+            foreach ($data->prices as $price) {
+                $prices[] = new CreateProductPriceData(
+                    productId: $product->id,
+                    minQuantity: $price->minQuantity,
+                    maxQuantity: $price->maxQuantity,
+                    price: $price->price,
+                    salePrice: $price->salePrice,
+                    isActive: $price->isActive,
+                    sortOrder: $price->sortOrder,
+                );
+            }
+
+            $this->productPriceService->validateRanges(
+                productId: $product->id,
+                prices: $prices,
+            );
+
+            foreach ($prices as $price) {
+                $this->productPriceRepository->create($price);
+            }
+
             return $product;
         });
 
@@ -88,6 +118,9 @@ class ProductService
                 data: $data,
             );
 
+            /*
+             * Translations
+             */
             foreach ($data->translations as $translation) {
                 $productTranslation = $this->productTranslationRepository
                     ->findByProductAndLocale(
@@ -101,6 +134,9 @@ class ProductService
                 );
             }
 
+            /*
+             * Variants
+             */
             $existingVariants = $this->productVariantRepository
                 ->getByProductId($product->id);
 
@@ -146,6 +182,9 @@ class ProductService
                 }
             }
 
+            /*
+             * Media
+             */
             $existingMedia = $this->productMediaRepository
                 ->getByProductId($product->id);
 
@@ -191,6 +230,79 @@ class ProductService
             foreach ($existingMedia as $media) {
                 if (! in_array($media->id, $updatedMediaIds, true)) {
                     $this->productMediaRepository->delete($media);
+                }
+            }
+
+            /*
+             * Prices
+             */
+            $prices = [];
+
+            foreach ($data->prices as $price) {
+                $prices[] = $price;
+            }
+
+            $this->productPriceService->validateRanges(
+                productId: $product->id,
+                prices: $prices,
+            );
+
+            $existingPrices = $this->productPriceRepository
+                ->getByProductId($product->id);
+
+            $existingPriceIds = $existingPrices
+                ->pluck('id')
+                ->all();
+
+            $updatedPriceIds = [];
+
+            foreach ($prices as $price) {
+                if ($price->id === null || $price->id === 0) {
+                    $createdPrice = $this->productPriceRepository->create(
+                        new CreateProductPriceData(
+                            productId: $product->id,
+                            minQuantity: $price->minQuantity,
+                            maxQuantity: $price->maxQuantity,
+                            price: $price->price,
+                            salePrice: $price->salePrice,
+                            isActive: $price->isActive,
+                            sortOrder: $price->sortOrder,
+                        )
+                    );
+
+                    $updatedPriceIds[] = $createdPrice->id;
+
+                    continue;
+                }
+
+                $productPrice = $this->productPriceRepository->find(
+                    $price->id
+                );
+
+                $updatedPrice = $this->productPriceRepository->update(
+                    productPrice: $productPrice,
+                    data: new UpdateProductPriceData(
+                        id: $productPrice->id,
+                        productId: $product->id,
+                        minQuantity: $price->minQuantity,
+                        maxQuantity: $price->maxQuantity,
+                        price: $price->price,
+                        salePrice: $price->salePrice,
+                        isActive: $price->isActive,
+                        sortOrder: $price->sortOrder,
+                    ),
+                );
+
+                $updatedPriceIds[] = $updatedPrice->id;
+            }
+
+            foreach ($existingPriceIds as $existingPriceId) {
+                if (! in_array($existingPriceId, $updatedPriceIds, true)) {
+                    $productPrice = $this->productPriceRepository->find(
+                        $existingPriceId
+                    );
+
+                    $this->productPriceRepository->delete($productPrice);
                 }
             }
 

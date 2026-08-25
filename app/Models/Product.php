@@ -42,4 +42,15 @@ class Product extends Model
     {
         return $this->hasMany(ProductMedia::class);
     }
+
+    public function colors()
+    {
+        return $this->belongsToMany(
+            ProductColor::class,
+            'product_variants',
+            'product_id',
+            'product_color_id'
+        )->distinct();
+    }
+
 }

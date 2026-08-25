@@ -22,4 +22,12 @@ class ProductMedia extends Model
     {
         return $this->beLongsTo(Product::class);
     }
+
+    public function color()
+    {
+        return $this->belongsTo(
+            ProductColor::class,
+            'product_color_id'
+        );
+    }
 }
