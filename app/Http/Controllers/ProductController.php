@@ -4,31 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductSize;
 use App\Models\ProductColor;
+use App\Models\ProductSize;
+use App\View\Components\Products\ProductsView;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use App\View\Components\Catalog\CatalogView;
 
-class CatalogController extends Controller
+class ProductController extends Controller
 {
     public function index(Request $request): View
     {
         $query = Product::query()
-        ->where('is_active', true)
-        ->with([
-            'translations',
-            'media',
-            'prices',
-            'category',
-            'variants',
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Фильтр по категории
-        |--------------------------------------------------------------------------
-        */
+            ->where('is_active', true)
+            ->with([
+                'translations',
+                'media',
+                'prices',
+                'category',
+                'variants',
+            ]);
 
         if ($request->filled('category')) {
             $query->whereHas('category', function ($query) use ($request) {
@@ -51,12 +45,6 @@ class CatalogController extends Controller
                     });
             });
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Сортировка
-        |--------------------------------------------------------------------------
-        */
 
         match ($request->get('sort')) {
             'price_asc' => $query->orderBy(
@@ -88,12 +76,6 @@ class CatalogController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Категории
-        |--------------------------------------------------------------------------
-        */
-
         $categories = Category::query()
             ->where('is_active', true)
             ->with('translations')
@@ -110,16 +92,22 @@ class CatalogController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $catalog = new CatalogView(
+        $productsView = new ProductsView(
             categories: $categories,
             sizes: $sizes,
             colors: $colors,
         );
 
+        return view('pages.products.index', [
+            'products' => $products,
+            'productsView' => $productsView,
+        ]);
+    }
 
-        return view('pages.catalog.index', [
-                'products' => $products,
-                'catalog' => $catalog,
-            ]);
-        }
+    public function show(Product $product): View
+    {
+        return view('pages.products.show', [
+            'product' => $product,
+        ]);
+    }
 }
