@@ -2,13 +2,15 @@
 
 namespace App\DTO\Product;
 
+use App\DTO\ProductPrice\CreateProductPriceData;
+
 final readonly class CreateProductData
 {
     /**
      * @param  ProductTranslationData[]  $translations
      * @param  ProductVariantData[]  $variants
      * @param  ProductMediaData[]  $media
-     * @param  \App\DTO\ProductPrice\CreateProductPriceData[]  $prices
+     * @param  CreateProductPriceData[]  $prices
      */
     public function __construct(
         public int $categoryId,

@@ -26,13 +26,15 @@ class CreateProduct extends CreateRecord
             $translations[] = new ProductTranslationData(
                 locale: $locale,
                 name: $translation['name'],
+                shortDescription: $translation['short_description'] ?? null,
                 description: $translation['description'] ?? null,
+                characteristics: $translation['characteristics'] ?? null,
             );
         }
 
         $variants = [];
 
-        foreach ($data['variants'] ?? [] as $variant) {
+        foreach ($data['variants'] ?? [] as $sortOrder => $variant) {
             $variants[] = new ProductVariantData(
                 id: null,
                 productColorId: (int) $variant['product_color_id'],
@@ -40,39 +42,33 @@ class CreateProduct extends CreateRecord
                 sku: $variant['sku'],
                 stock: (int) $variant['stock'],
                 isActive: (bool) ($variant['is_active'] ?? true),
-                sortOrder: 0,
+                sortOrder: $sortOrder,
             );
         }
 
         $media = [];
-        $imageFound = false;
 
-        foreach ($data['media'] ?? [] as $sortOrder => $path) {
-            $extension = strtolower(
-                pathinfo($path, PATHINFO_EXTENSION)
-            );
-
-            $type = in_array($extension, [
-                'mp4',
-                'mov',
-                'webm',
-            ], true)
-                ? 'video'
-                : 'image';
-
-            $isMain = $type === 'image' && ! $imageFound;
-
-            if ($isMain) {
-                $imageFound = true;
-            }
-
+        foreach ($data['images'] ?? [] as $sortOrder => $path) {
             $media[] = new ProductMediaData(
                 id: null,
                 productId: null,
-                type: $type,
+                type: 'image',
                 path: $path,
                 sortOrder: $sortOrder,
-                isMain: $isMain,
+                isMain: $sortOrder === 0,
+            );
+        }
+
+        $imageCount = count($data['images'] ?? []);
+
+        foreach ($data['videos'] ?? [] as $sortOrder => $path) {
+            $media[] = new ProductMediaData(
+                id: null,
+                productId: null,
+                type: 'video',
+                path: $path,
+                sortOrder: $imageCount + $sortOrder,
+                isMain: false,
             );
         }
 

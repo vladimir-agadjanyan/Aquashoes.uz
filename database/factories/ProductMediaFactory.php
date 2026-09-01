@@ -12,7 +12,7 @@ class ProductMediaFactory extends Factory
         return [
             'product_id' => Product::factory(),
             'type' => 'image',
-            'path' => 'products/demo/product-' . fake()->numberBetween(1, 8) . '.jpg',
+            'path' => 'products/demo/product-'.fake()->numberBetween(1, 8).'.jpg',
             'sort_order' => 0,
             'is_main' => false,
         ];

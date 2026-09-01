@@ -9,6 +9,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
@@ -32,6 +33,12 @@ class ProductForm
                     ->preload()
                     ->required(),
 
+                TextInput::make('slug')
+                    ->label('Slug')
+                    ->disabled()
+                    ->dehydrated()
+                    ->required(),
+
                 Tabs::make('Translations')
                     ->tabs([
                         Tabs\Tab::make('Русский')
@@ -41,8 +48,20 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
+                                Textarea::make('translations.ru.short_description')
+                                    ->label('Краткое описание')
+                                    ->rows(3)
+                                    ->required()
+                                    ->maxLength(500)
+                                    ->columnSpanFull(),
+
                                 RichEditor::make('translations.ru.description')
                                     ->label('Описание')
+                                    ->required()
+                                    ->columnSpanFull(),
+
+                                RichEditor::make('translations.ru.characteristics')
+                                    ->label('Характеристики')
                                     ->required()
                                     ->columnSpanFull(),
                             ]),
@@ -54,8 +73,20 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
+                                Textarea::make('translations.uz.short_description')
+                                    ->label('Краткое описание')
+                                    ->rows(3)
+                                    ->required()
+                                    ->maxLength(500)
+                                    ->columnSpanFull(),
+
                                 RichEditor::make('translations.uz.description')
                                     ->label('Описание')
+                                    ->required()
+                                    ->columnSpanFull(),
+
+                                RichEditor::make('translations.uz.characteristics')
+                                    ->label('Характеристики')
                                     ->required()
                                     ->columnSpanFull(),
                             ]),
@@ -67,31 +98,56 @@ class ProductForm
                                     ->required()
                                     ->maxLength(255),
 
+                                Textarea::make('translations.en.short_description')
+                                    ->label('Краткое описание')
+                                    ->rows(3)
+                                    ->required()
+                                    ->maxLength(500)
+                                    ->columnSpanFull(),
+
                                 RichEditor::make('translations.en.description')
                                     ->label('Описание')
+                                    ->required()
+                                    ->columnSpanFull(),
+
+                                RichEditor::make('translations.en.characteristics')
+                                    ->label('Характеристики')
                                     ->required()
                                     ->columnSpanFull(),
                             ]),
                     ])
                     ->columnSpanFull(),
 
-                FileUpload::make('media')
-                    ->label('Фотографии и видео товара')
+                FileUpload::make('images')
+                    ->label('Фотографии товара')
                     ->multiple()
                     ->reorderable()
                     ->appendFiles()
+                    ->image()
                     ->acceptedFileTypes([
                         'image/jpeg',
                         'image/png',
                         'image/webp',
+                    ])
+                    ->disk('public')
+                    ->directory('products/images')
+                    ->panelLayout('grid')
+                    ->imagePreviewHeight('180')
+                    ->removeUploadedFileButtonPosition('top-right')
+                    ->columnSpanFull(),
+
+                FileUpload::make('videos')
+                    ->label('Видео товара')
+                    ->multiple()
+                    ->reorderable()
+                    ->appendFiles()
+                    ->acceptedFileTypes([
                         'video/mp4',
                         'video/quicktime',
                         'video/webm',
                     ])
                     ->disk('public')
-                    ->directory('products')
-                    ->panelLayout('grid')
-                    ->imagePreviewHeight('180')
+                    ->directory('products/videos')
                     ->removeUploadedFileButtonPosition('top-right')
                     ->columnSpanFull(),
 
@@ -113,7 +169,9 @@ class ProductForm
                             ->integer()
                             ->minValue(1)
                             ->nullable()
-                            ->helperText('Оставьте пустым для последнего диапазона'),
+                            ->helperText(
+                                'Оставьте пустым для последнего диапазона'
+                            ),
 
                         TextInput::make('price')
                             ->label('Цена')
@@ -142,6 +200,8 @@ class ProductForm
                 Repeater::make('variants')
                     ->label('Варианты товара')
                     ->schema([
+                        Hidden::make('id'),
+
                         Select::make('product_color_id')
                             ->label('Цвет')
                             ->options(
@@ -198,6 +258,7 @@ class ProductForm
                     ->columns(4)
                     ->defaultItems(1)
                     ->addActionLabel('Добавить вариант')
+                    ->reorderable()
                     ->columnSpanFull(),
             ]);
     }

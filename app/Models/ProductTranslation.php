@@ -14,11 +14,13 @@ class ProductTranslation extends Model
         'product_id',
         'locale',
         'name',
+        'short_description',
         'description',
+        'characteristics',
     ];
 
     public function product(): BelongsTo
     {
-        return $this->beLongTo(Product::class);
+        return $this->beLongsTo(Product::class);
     }
 }

@@ -14,7 +14,7 @@ class ProductFactory extends Factory
 
         return [
             'category_id' => Category::factory(),
-            'slug' => Str::slug($name) . '-' . fake()->unique()->numberBetween(1000, 9999),
+            'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1000, 9999),
             'is_active' => true,
             'sort_order' => fake()->numberBetween(0, 100),
         ];

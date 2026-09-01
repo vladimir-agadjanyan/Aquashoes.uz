@@ -5,9 +5,11 @@ namespace App\Services\Product;
 use App\DTO\Product\CreateProductData;
 use App\DTO\Product\ProductData;
 use App\DTO\Product\ProductMediaData;
+use App\DTO\Product\ProductShowData;
 use App\DTO\Product\UpdateProductData;
 use App\DTO\ProductPrice\CreateProductPriceData;
 use App\DTO\ProductPrice\UpdateProductPriceData;
+use App\Models\Product;
 use App\Repositories\ProductMediaRepository;
 use App\Repositories\ProductPriceRepository;
 use App\Repositories\ProductRepository;
@@ -27,6 +29,196 @@ class ProductService
         private readonly ProductPriceRepository $productPriceRepository,
         private readonly ProductPriceService $productPriceService,
     ) {}
+
+    public function getShowData(Product $product): ProductShowData
+    {
+        $product->load([
+            'category.translations',
+            'translations',
+            'prices',
+            'media',
+            'variants.productSize',
+            'variants.productColor',
+            'colors.translations',
+        ]);
+
+        $translation = $product->translations
+            ->firstWhere('locale', 'ru');
+
+        $categoryTranslation = $product->category?->translations
+            ->firstWhere('locale', 'ru');
+
+        $prices = $product->prices
+            ->where('is_active', true)
+            ->sortBy('sort_order')
+            ->values();
+
+        $price = $prices->first();
+
+        $discountPercent = null;
+
+        if ($price?->sale_price && $price->price > 0) {
+            $discountPercent = round(
+                (1 - $price->sale_price / $price->price) * 100
+            );
+        }
+
+        $media = $product->media
+            ->sortBy('sort_order')
+            ->map(fn ($media) => [
+                'id' => $media->id,
+                'type' => $media->type,
+                'path' => $media->path,
+                'is_main' => $media->is_main,
+                'color_id' => $media->product_color_id,
+            ])
+            ->values();
+
+        $videoExtensions = [
+            'mp4',
+            'mov',
+            'webm',
+        ];
+
+        $images = $media
+            ->filter(function (array $media) use ($videoExtensions) {
+                $extension = strtolower(
+                    pathinfo(
+                        $media['path'],
+                        PATHINFO_EXTENSION
+                    )
+                );
+
+                return $media['type'] === 'image'
+                    || ! in_array($extension, $videoExtensions, true);
+            })
+            ->values();
+
+        $videos = $media
+            ->filter(function (array $media) use ($videoExtensions) {
+                $extension = strtolower(
+                    pathinfo(
+                        $media['path'],
+                        PATHINFO_EXTENSION
+                    )
+                );
+
+                return $media['type'] === 'video'
+                    || in_array($extension, $videoExtensions, true);
+            })
+            ->values();
+
+        $variants = $product->variants
+            ->where('is_active', true)
+            ->sortBy('sort_order')
+            ->map(fn ($variant) => [
+                'id' => $variant->id,
+                'size' => $variant->productSize->name,
+                'size_id' => $variant->product_size_id,
+                'color_id' => $variant->product_color_id,
+                'sku' => $variant->sku,
+                'stock' => $variant->stock,
+            ])
+            ->values();
+
+        $selectedVariant = $variants
+            ->first(
+                fn (array $variant) => $variant['stock'] > 0
+            );
+
+        $colors = $product->colors
+            ->where('is_active', true)
+            ->sortBy('sort_order')
+            ->map(fn ($color) => [
+                'id' => $color->id,
+                'slug' => $color->slug,
+                'name' => $color->translations
+                    ->firstWhere('locale', 'ru')
+                    ?->name,
+                'hex' => $color->hex,
+            ])
+            ->filter(
+                fn (array $color) => $color['name'] !== null
+            )
+            ->values();
+
+        $mainMedia = $images
+            ->first(
+                fn (array $media) => $media['is_main']
+            )
+            ?? $images->first();
+
+        $recommendations = $this->productRepository
+            ->getRecommendations(
+                productId: $product->id,
+                categoryId: $product->category_id,
+            )
+            ->map(function (Product $recommendation) {
+                $recommendationTranslation = $recommendation->translations
+                    ->firstWhere('locale', 'ru');
+
+                $recommendationMedia = $recommendation->media
+                    ->sortBy('sort_order')
+                    ->filter(
+                        fn ($media) => $media->type === 'image'
+                    );
+
+                $recommendationMainMedia = $recommendationMedia
+                    ->first(
+                        fn ($media) => $media->is_main
+                    )
+                    ?? $recommendationMedia->first();
+
+                $recommendationPrice = $recommendation->prices
+                    ->where('is_active', true)
+                    ->sortBy('sort_order')
+                    ->first();
+
+                $recommendationDiscountPercent = null;
+
+                if (
+                    $recommendationPrice?->sale_price
+                    && $recommendationPrice->price > 0
+                ) {
+                    $recommendationDiscountPercent = round(
+                        (
+                            1
+                            - $recommendationPrice->sale_price
+                                / $recommendationPrice->price
+                        ) * 100
+                    );
+                }
+
+                return [
+                    'id' => $recommendation->id,
+                    'name' => $recommendationTranslation?->name,
+                    'short_description' => $recommendationTranslation?->short_description,
+                    'slug' => $recommendation->slug,
+                    'image' => $recommendationMainMedia?->path,
+                    'price' => $recommendationPrice?->price,
+                    'sale_price' => $recommendationPrice?->sale_price,
+                    'discount_percent' => $recommendationDiscountPercent,
+                ];
+            })
+            ->values();
+
+        return new ProductShowData(
+            product: $product,
+            translation: $translation,
+            category: $categoryTranslation,
+            price: $price,
+            prices: $prices,
+            discountPercent: $discountPercent,
+            media: $media,
+            images: $images,
+            videos: $videos,
+            mainMedia: $mainMedia,
+            variants: $variants,
+            colors: $colors,
+            selectedVariant: $selectedVariant,
+            recommendations: $recommendations,
+        );
+    }
 
     public function create(CreateProductData $data): ProductData
     {

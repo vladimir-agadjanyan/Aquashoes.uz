@@ -26,6 +26,7 @@ class ProductColor extends Model
     {
         return $this->hasMany(ProductVariant::class);
     }
+
     public function variants()
     {
         return $this->hasMany(ProductVariant::class);

@@ -15,7 +15,6 @@ use App\Services\Product\ProductService;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class EditProduct extends EditRecord
 {
@@ -23,6 +22,8 @@ class EditProduct extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
+        $data['slug'] = $this->record->slug;
+
         $translations = ProductTranslation::query()
             ->where('product_id', $this->record->id)
             ->get()
@@ -31,20 +32,35 @@ class EditProduct extends EditRecord
         $data['translations'] = [
             'ru' => [
                 'name' => $translations['ru']->name,
+                'short_description' => $translations['ru']->short_description,
                 'description' => $translations['ru']->description,
+                'characteristics' => $translations['ru']->characteristics,
             ],
             'uz' => [
                 'name' => $translations['uz']->name,
+                'short_description' => $translations['uz']->short_description,
                 'description' => $translations['uz']->description,
+                'characteristics' => $translations['uz']->characteristics,
             ],
             'en' => [
                 'name' => $translations['en']->name,
+                'short_description' => $translations['en']->short_description,
                 'description' => $translations['en']->description,
+                'characteristics' => $translations['en']->characteristics,
             ],
         ];
 
-        $data['media'] = $this->record
+        $data['images'] = $this->record
             ->media()
+            ->where('type', 'image')
+            ->orderBy('sort_order')
+            ->pluck('path')
+            ->values()
+            ->all();
+
+        $data['videos'] = $this->record
+            ->media()
+            ->where('type', 'video')
             ->orderBy('sort_order')
             ->pluck('path')
             ->values()
@@ -93,13 +109,15 @@ class EditProduct extends EditRecord
             $translations[] = new ProductTranslationData(
                 locale: $locale,
                 name: $translation['name'],
-                description: $translation['description'],
+                shortDescription: $translation['short_description'] ?? null,
+                description: $translation['description'] ?? null,
+                characteristics: $translation['characteristics'] ?? null,
             );
         }
 
         $variants = [];
 
-        foreach ($data['variants'] ?? [] as $variant) {
+        foreach ($data['variants'] ?? [] as $sortOrder => $variant) {
             $variants[] = new ProductVariantData(
                 id: isset($variant['id'])
                     ? (int) $variant['id']
@@ -109,53 +127,45 @@ class EditProduct extends EditRecord
                 sku: $variant['sku'],
                 stock: (int) $variant['stock'],
                 isActive: (bool) ($variant['is_active'] ?? true),
-                sortOrder: 0,
+                sortOrder: $sortOrder,
             );
         }
 
         $media = [];
 
-        foreach ($data['media'] ?? [] as $sortOrder => $path) {
+        foreach ($data['images'] ?? [] as $sortOrder => $path) {
             $existingMedia = $record
                 ->media()
                 ->where('path', $path)
+                ->where('type', 'image')
                 ->first();
-
-            $extension = strtolower(
-                pathinfo($path, PATHINFO_EXTENSION)
-            );
-
-            $type = in_array($extension, [
-                'mp4',
-                'mov',
-                'webm',
-            ], true)
-                ? 'video'
-                : 'image';
 
             $media[] = new ProductMediaData(
                 id: $existingMedia?->id,
                 productId: $record->id,
-                type: $type,
+                type: 'image',
                 path: $path,
                 sortOrder: $sortOrder,
-                isMain: false,
+                isMain: $sortOrder === 0,
             );
         }
 
-        $mainImageIndex = collect($media)
-            ->search(
-                fn (ProductMediaData $media) => $media->type === 'image'
-            );
+        $imageCount = count($data['images'] ?? []);
 
-        if ($mainImageIndex !== false) {
-            $media[$mainImageIndex] = new ProductMediaData(
-                id: $media[$mainImageIndex]->id,
-                productId: $media[$mainImageIndex]->productId,
-                type: $media[$mainImageIndex]->type,
-                path: $media[$mainImageIndex]->path,
-                sortOrder: $media[$mainImageIndex]->sortOrder,
-                isMain: true,
+        foreach ($data['videos'] ?? [] as $sortOrder => $path) {
+            $existingMedia = $record
+                ->media()
+                ->where('path', $path)
+                ->where('type', 'video')
+                ->first();
+
+            $media[] = new ProductMediaData(
+                id: $existingMedia?->id,
+                productId: $record->id,
+                type: 'video',
+                path: $path,
+                sortOrder: $imageCount + $sortOrder,
+                isMain: false,
             );
         }
 
@@ -191,7 +201,7 @@ class EditProduct extends EditRecord
             prices: $prices,
             isActive: $record->is_active,
             sortOrder: $record->sort_order,
-            slug: Str::slug($data['translations']['ru']['name']),
+            slug: $record->slug,
         );
 
         $result = app(ProductService::class)->update($productData);

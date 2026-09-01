@@ -52,5 +52,4 @@ class Product extends Model
             'product_color_id'
         )->distinct();
     }
-
 }

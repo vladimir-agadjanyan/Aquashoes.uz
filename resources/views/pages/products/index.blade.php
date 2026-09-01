@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <div class="products-filter-section">
+                        <div class="products-filter-section mb-2">
                             <h3 class="products-filter-title">
                                 РАЗМЕР
                             </h3>
@@ -73,7 +73,7 @@
                             </div>
                         </div>
 
-                        <div class="products-filter-colors mb-2">
+                        <div class="products-filter-colors mb-3">
                             @foreach ($productsView->colors as $color)
                                 <a
                                     href="{{ $color['url'] }}"

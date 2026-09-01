@@ -19,6 +19,10 @@ return new class extends Migration
             $table->string('locale', 10);
             $table->string('name');
             $table->text('description');
+            $table->text('characteristics');
+            $table->text('short_description')
+                ->nullable()
+                ->after('name');
             $table->timestamps();
             $table->unique(['product_id', 'locale']);
         });

@@ -5,18 +5,21 @@ namespace App\View\Components\Products;
 use App\Models\Category;
 use App\Models\ProductColor;
 use App\Models\ProductSize;
-use Illuminate\Support\Collection;
-use Illuminate\Contracts\View\View;
-use Illuminate\View\Component;
 use Closure;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
+use Illuminate\View\Component;
 
 class ProductsView extends Component
 {
     public readonly Collection $categories;
+
     public readonly Collection $sizes;
+
     public readonly Collection $colors;
 
-    public function __construct(Collection $categories, Collection $sizes, Collection $colors) {
+    public function __construct(Collection $categories, Collection $sizes, Collection $colors)
+    {
         $this->categories = $categories
             ->map(fn (Category $category) => [
                 'name' => $category->translations

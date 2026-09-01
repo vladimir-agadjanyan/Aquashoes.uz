@@ -12,7 +12,9 @@ use Illuminate\View\Component;
 class ProductCard extends Component
 {
     public ?ProductTranslation $translation;
+
     public ?ProductMedia $mainImage;
+
     public ?ProductPrice $price;
 
     public function __construct(public Product $product)

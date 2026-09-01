@@ -6,12 +6,17 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductColor;
 use App\Models\ProductSize;
+use App\Services\Product\ProductService;
 use App\View\Components\Products\ProductsView;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private readonly ProductService $productService,
+    ) {}
+
     public function index(Request $request): View
     {
         $query = Product::query()
@@ -67,9 +72,12 @@ class ProductController extends Controller
                     ->limit(1)
             ),
 
-            'newest' => $query->latest(),
+            'newest' => $query
+                ->orderByDesc('created_at')
+                ->orderByDesc('id'),
 
-            default => $query->orderBy('sort_order'),
+            default => $query
+                ->orderByDesc('id'),
         };
 
         $products = $query
@@ -106,8 +114,10 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
+        $data = $this->productService->getShowData($product);
+
         return view('pages.products.show', [
-            'product' => $product,
+            'data' => $data,
         ]);
     }
 }

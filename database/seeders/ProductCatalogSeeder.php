@@ -172,27 +172,80 @@ class ProductCatalogSeeder extends Seeder
         return $result;
     }
 
-    private function createProducts(array $categories, array $colors, array $sizes): void {
+    private function createProducts(
+        array $categories,
+        array $colors,
+        array $sizes,
+    ): void {
         $products = [
-            ['men', 'Аквашузы мужские Ocean', 'Мужские аквашузы для пляжа, бассейна и активного отдыха.'],
-            ['men', 'Аквашузы мужские Sport', 'Лёгкие аквашузы для спорта и тренировок.'],
-            ['men', 'Аквашузы мужские Wave', 'Удобная модель с гибкой подошвой.'],
-            ['women', 'Аквашузы женские Aqua', 'Лёгкие женские аквашузы для воды и пляжа.'],
-            ['women', 'Аквашузы женские Wave', 'Стильная модель для отдыха у воды.'],
-            ['women', 'Аквашузы женские Sport', 'Комфортная модель для активного отдыха.'],
-            ['children', 'Детские аквашузы Ocean', 'Удобные аквашузы для детей.'],
-            ['children', 'Детские аквашузы Beach', 'Защита ног ребёнка на пляже.'],
-            ['children', 'Детские аквашузы Aqua', 'Лёгкая модель для бассейна и моря.'],
-            ['sport', 'Аквашузы Fitness', 'Модель для фитнеса, йоги и тренировок.'],
-            ['sport', 'Аквашузы Active', 'Надёжная фиксация и комфорт при движении.'],
-            ['beach', 'Аквашузы Beach', 'Удобная модель для пляжа и моря.'],
+            [
+                'men',
+                'Аквашузы мужские Ocean',
+                'Мужские аквашузы для пляжа, бассейна и активного отдыха.',
+            ],
+            [
+                'men',
+                'Аквашузы мужские Sport',
+                'Лёгкие аквашузы для спорта и тренировок.',
+            ],
+            [
+                'men',
+                'Аквашузы мужские Wave',
+                'Удобная модель с гибкой подошвой.',
+            ],
+            [
+                'women',
+                'Аквашузы женские Aqua',
+                'Лёгкие женские аквашузы для воды и пляжа.',
+            ],
+            [
+                'women',
+                'Аквашузы женские Wave',
+                'Стильная модель для отдыха у воды.',
+            ],
+            [
+                'women',
+                'Аквашузы женские Sport',
+                'Комфортная модель для активного отдыха.',
+            ],
+            [
+                'children',
+                'Детские аквашузы Ocean',
+                'Удобные аквашузы для детей.',
+            ],
+            [
+                'children',
+                'Детские аквашузы Beach',
+                'Защита ног ребёнка на пляже.',
+            ],
+            [
+                'children',
+                'Детские аквашузы Aqua',
+                'Лёгкая модель для бассейна и моря.',
+            ],
+            [
+                'sport',
+                'Аквашузы Fitness',
+                'Модель для фитнеса, йоги и тренировок.',
+            ],
+            [
+                'sport',
+                'Аквашузы Active',
+                'Надёжная фиксация и комфорт при движении.',
+            ],
+            [
+                'beach',
+                'Аквашузы Beach',
+                'Удобная модель для пляжа и моря.',
+            ],
         ];
 
-        foreach ($products as $index => [$categorySlug, $name, $description]) {
+        foreach (
+            $products as $index => [$categorySlug, $name, $description]
+        ) {
             $category = collect($categories)
                 ->first(
-                    fn (Category $category) =>
-                        $category->slug === $categorySlug
+                    fn (Category $category) => $category->slug === $categorySlug
                 );
 
             if (! $category) {
@@ -201,7 +254,7 @@ class ProductCatalogSeeder extends Seeder
 
             $product = Product::create([
                 'category_id' => $category->id,
-                'slug' => Str::slug($name) . '-' . ($index + 1),
+                'slug' => Str::slug($name).'-'.($index + 1),
                 'is_active' => true,
                 'sort_order' => $index,
             ]);
@@ -210,21 +263,51 @@ class ProductCatalogSeeder extends Seeder
                 [
                     'locale' => 'ru',
                     'name' => $name,
+                    'short_description' => $description,
                     'description' => "<p>{$description}</p>",
+                    'characteristics' => <<<'HTML'
+<ul>
+    <li><strong>Материал:</strong> эластичный текстиль</li>
+    <li><strong>Подошва:</strong> гибкая резиновая</li>
+    <li><strong>Назначение:</strong> пляж, бассейн, море</li>
+    <li><strong>Особенности:</strong> быстро сохнут</li>
+</ul>
+HTML,
                 ],
                 [
                     'locale' => 'uz',
-                    'name' => $name . ' UZ',
+                    'name' => $name.' UZ',
+                    'short_description' => $description,
                     'description' => "<p>{$description}</p>",
+                    'characteristics' => <<<'HTML'
+<ul>
+    <li><strong>Material:</strong> elastik to‘qimachilik</li>
+    <li><strong>Tovon:</strong> egiluvchan rezina</li>
+    <li><strong>Maqsad:</strong> plyaj, basseyn, dengiz</li>
+    <li><strong>Xususiyatlari:</strong> tez quriydi</li>
+</ul>
+HTML,
                 ],
                 [
                     'locale' => 'en',
-                    'name' => $name . ' EN',
+                    'name' => $name.' EN',
+                    'short_description' => $description,
                     'description' => "<p>{$description}</p>",
+                    'characteristics' => <<<'HTML'
+<ul>
+    <li><strong>Material:</strong> elastic textile</li>
+    <li><strong>Sole:</strong> flexible rubber</li>
+    <li><strong>Purpose:</strong> beach, pool, sea</li>
+    <li><strong>Features:</strong> quick drying</li>
+</ul>
+HTML,
                 ],
             ]);
 
-            $this->createPrices($product, $index);
+            $this->createPrices(
+                product: $product,
+                index: $index,
+            );
 
             $this->createDemoMedia(
                 product: $product,
@@ -274,7 +357,7 @@ class ProductCatalogSeeder extends Seeder
         ProductMedia::create([
             'product_id' => $product->id,
             'type' => 'image',
-            'path' => 'products/demo/product-' . (($index % 8) + 1) . '.jpg',
+            'path' => 'products/demo/product-'.(($index % 8) + 1).'.jpg',
             'sort_order' => 0,
             'is_main' => true,
         ]);
@@ -282,7 +365,7 @@ class ProductCatalogSeeder extends Seeder
         ProductMedia::create([
             'product_id' => $product->id,
             'type' => 'image',
-            'path' => 'products/demo/product-' . (($index % 8) + 1) . '-2.jpg',
+            'path' => 'products/demo/product-'.(($index % 8) + 1).'-2.jpg',
             'sort_order' => 1,
             'is_main' => false,
         ]);
@@ -301,7 +384,7 @@ class ProductCatalogSeeder extends Seeder
                 'product_id' => $product->id,
                 'product_color_id' => $color->id,
                 'product_size_id' => $size->id,
-                'sku' => 'AQ-' . str_pad(
+                'sku' => 'AQ-'.str_pad(
                     (string) ($product->id * 100 + $sizeIndex + 1),
                     5,
                     '0',
@@ -313,6 +396,7 @@ class ProductCatalogSeeder extends Seeder
             ]);
         }
     }
+
     private function createDemoMedia(
         Product $product,
         int $index,
@@ -333,7 +417,10 @@ class ProductCatalogSeeder extends Seeder
         ]);
     }
 
-    private function createRealMedia( Product $product, array $colors): void {
+    private function createRealMedia(
+        Product $product,
+        array $colors,
+    ): void {
         $blue = collect($colors)
             ->first(fn ($color) => $color->slug === 'blue');
 

@@ -2,13 +2,15 @@
 
 namespace App\DTO\Product;
 
+use App\DTO\ProductPrice\UpdateProductPriceData;
+
 final readonly class UpdateProductData
 {
     /**
      * @param  ProductTranslationData[]  $translations
      * @param  ProductVariantData[]  $variants
      * @param  ProductMediaData[]  $media
-     * @param  \App\DTO\ProductPrice\UpdateProductPriceData[]  $prices
+     * @param  UpdateProductPriceData[]  $prices
      */
     public function __construct(
         public int $id,
