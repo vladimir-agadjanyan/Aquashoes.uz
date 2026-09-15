@@ -22,6 +22,6 @@ class ProductPrice extends Model
 
     public function product(): BelongsTo
     {
-        return $this->beLongsTo(Product::class);
+        return $this->belongsTo(Product::class);
     }
 }

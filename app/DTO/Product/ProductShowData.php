@@ -2,6 +2,8 @@
 
 namespace App\DTO\Product;
 
+use App\DTO\Review\ProductRatingViewData;
+use App\DTO\Review\ReviewViewData;
 use App\Models\CategoryTranslation;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -29,5 +31,10 @@ readonly class ProductShowData
         public ?array $selectedVariant,
 
         public Collection $recommendations,
+
+        /** @var ReviewViewData[] */
+        public array $reviews,
+
+        public ProductRatingViewData $rating,
     ) {}
 }

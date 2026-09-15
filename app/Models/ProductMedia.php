@@ -25,9 +25,6 @@ class ProductMedia extends Model
 
     public function color()
     {
-        return $this->belongsTo(
-            ProductColor::class,
-            'product_color_id'
-        );
+        return $this->belongsTo(ProductColor::class, 'product_color_id');
     }
 }

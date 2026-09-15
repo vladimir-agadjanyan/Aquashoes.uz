@@ -2,212 +2,129 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /*
      * =========================================================
-     * Галерея
+     * Toast уведомление
      * =========================================================
      */
 
-    const gallery = document.getElementById('product-gallery');
-    const mainMedia = document.getElementById('product-main-media');
+    const toast = document.getElementById('toast-notification');
+
+    if (toast) {
+        setTimeout(() => {
+            toast.classList.add('is-hidden');
+        }, 6000);
+    }
+
+    /*
+     * =========================================================
+     * Галерея
+     * =========================================================
+     */
+    const mainImage = document.getElementById('product-main-image');
     const thumbnails = document.querySelectorAll('.product-gallery__thumb');
-    const galleryTabs = document.querySelectorAll('.product-gallery__tab');
-    const zoomButton = document.getElementById('product-gallery-zoom');
 
-    function showMedia(thumbnail) {
-        if (!mainMedia) {
-            return;
-        }
-
-        const type = thumbnail.dataset.galleryType;
-        const src = thumbnail.dataset.mediaSrc;
-
-        if (!type || !src) {
-            return;
-        }
-
-        thumbnails.forEach((item) => {
-            item.classList.remove('is-active');
-        });
-
-        thumbnail.classList.add('is-active');
-
-        if (type === 'image') {
-            mainMedia.innerHTML = `
-                <img
-                    id="product-main-image"
-                    src="${src}"
-                    alt="Товар"
-                >
-            `;
-
-            if (zoomButton) {
-                zoomButton.hidden = false;
-            }
-
-            return;
-        }
-
-        const videoType = thumbnail.dataset.videoType || 'video/mp4';
-
-        mainMedia.innerHTML = `
-            <video
-                id="product-main-video"
-                controls
-                playsinline
-                preload="metadata"
-            >
-                <source
-                    src="${src}"
-                    type="${videoType}"
-                >
-                Ваш браузер не поддерживает видео.
-            </video>
-        `;
-
-        if (zoomButton) {
-            zoomButton.hidden = true;
-        }
-    }
-
-    function switchGalleryTab(type) {
-        galleryTabs.forEach((tab) => {
-            tab.classList.toggle(
-                'is-active',
-                tab.dataset.galleryTab === type
-            );
-        });
-
-        thumbnails.forEach((thumbnail) => {
-            thumbnail.hidden = thumbnail.dataset.galleryType !== type;
-        });
-
-        const activeThumbnail = Array.from(thumbnails).find(
-            (thumbnail) =>
-                thumbnail.dataset.galleryType === type
-                && thumbnail.classList.contains('is-active')
-        );
-
-        const firstThumbnail = activeThumbnail || Array.from(thumbnails).find(
-            (thumbnail) => thumbnail.dataset.galleryType === type
-        );
-
-        if (firstThumbnail) {
-            showMedia(firstThumbnail);
-        }
-    }
-
-    thumbnails.forEach((thumbnail) => {
-        thumbnail.addEventListener('click', () => {
-            showMedia(thumbnail);
-        });
-    });
-
-    galleryTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            const type = tab.dataset.galleryTab;
-
-            if (!type) {
+    thumbnails.forEach((thumb) => {
+        thumb.addEventListener('click', () => {
+            if (!mainImage) {
                 return;
             }
 
-            switchGalleryTab(type);
+            mainImage.src = thumb.dataset.image;
+
+            thumbnails.forEach((item) => {
+                item.classList.remove('is-active');
+            });
+
+            thumb.classList.add('is-active');
+
         });
     });
-
-    if (gallery) {
-        const activeTab = gallery.querySelector('.product-gallery__tab.is-active');
-
-        if (activeTab) {
-            switchGalleryTab(activeTab.dataset.galleryTab);
-        }
-    }
-
 
     /*
      * =========================================================
      * Bootstrap Modal
      * =========================================================
      */
-
     const modalImage = document.getElementById('product-modal-image');
     const imageModal = document.getElementById('productImageModal');
 
-    imageModal?.addEventListener('show.bs.modal', () => {
-        const mainImage = document.getElementById('product-main-image');
+    imageModal?.addEventListener(
+        'show.bs.modal',
+        () => {
 
-        if (!mainImage || !modalImage) {
-            return;
+            if (!mainImage || !modalImage) {
+                return;
+            }
+
+            modalImage.src = mainImage.src;
+
         }
-
-        modalImage.src = mainImage.src;
-        modalImage.alt = mainImage.alt;
-    });
-
+    );
 
     /*
      * =========================================================
      * Цвета и размеры
      * =========================================================
      */
-
     const colorButtons = document.querySelectorAll('.product-color');
     const sizeButtons = document.querySelectorAll('.product-size');
+    const selectedColorName = document.getElementById('selected-color-name');
 
+    /*
+     * =========================================================
+     * Поля формы корзины
+     * =========================================================
+     */
+    const variantInput = document.getElementById('product-variant-id');
+    const quantityInput = document.getElementById('product-quantity-input');
 
     /*
      * =========================================================
      * Выбранный вариант товара
      * =========================================================
      */
-
     const selectedVariant = {
         id: null,
         stock: 0,
     };
-
 
     /*
      * =========================================================
      * Количество
      * =========================================================
      */
-
     const quantityMinus = document.getElementById('product-quantity-minus');
     const quantityPlus = document.getElementById('product-quantity-plus');
     const quantityValue = document.getElementById('product-quantity-value');
-
 
     /*
      * =========================================================
      * Цены по количеству
      * =========================================================
      */
-
     const currentPriceElement = document.getElementById('product-current-price');
     const priceItems = document.querySelectorAll('.product-price-grid__item');
-
     let quantity = 1;
-
 
     /*
      * =========================================================
      * Форматирование цены
      * =========================================================
      */
-
     const formatPrice = (price) => {
+
         return new Intl.NumberFormat('ru-RU')
             .format(price)
             .replace(/\u00A0/g, ' ');
-    };
 
+    };
 
     /*
      * =========================================================
      * Обновление цены
      * =========================================================
      */
-
     const updatePrice = () => {
+
         if (!priceItems.length || !currentPriceElement) {
             return;
         }
@@ -216,14 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         priceItems.forEach((item) => {
             const minQuantity = Number(item.dataset.minQuantity);
-            const maxQuantity = item.dataset.maxQuantity
-                ? Number(item.dataset.maxQuantity)
-                : null;
-
-            const isAvailable =
-                quantity >= minQuantity
-                && (maxQuantity === null || quantity <= maxQuantity);
-
+            const maxQuantity = item.dataset.maxQuantity ? Number(item.dataset.maxQuantity) : null;
+            const isAvailable = quantity >= minQuantity  && (maxQuantity === null || quantity <= maxQuantity);
             item.classList.toggle('is-active', isAvailable);
 
             if (isAvailable) {
@@ -231,15 +142,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+
         if (!selectedPriceItem) {
             return;
         }
 
         const price = Number(selectedPriceItem.dataset.price);
-
         currentPriceElement.textContent = `${formatPrice(price)} сум`;
-    };
 
+    };
 
     /*
      * =========================================================
@@ -263,19 +174,41 @@ document.addEventListener('DOMContentLoaded', () => {
      * Обновление количества
      * =========================================================
      */
-
     const updateQuantity = (value) => {
+
         quantity = value;
 
+
+        /*
+         * Сохраняем количество выбранного варианта
+         */
         if (selectedVariant.id) {
-            quantities.set(selectedVariant.id, quantity);
+            quantities.set(
+                selectedVariant.id,
+                quantity
+            );
         }
 
+        /*
+         * Обновляем число на странице
+         */
         if (quantityValue) {
             quantityValue.textContent = quantity;
         }
 
+        /*
+         * Обновляем hidden input формы
+         */
+        if (quantityInput) {
+            quantityInput.value = quantity;
+        }
+
+        /*
+         * Обновляем цену в зависимости от количества
+         */
+
         updatePrice();
+
     };
 
 
@@ -284,14 +217,18 @@ document.addEventListener('DOMContentLoaded', () => {
      * Уменьшить количество
      * =========================================================
      */
+    quantityMinus?.addEventListener(
+        'click',
+        () => {
 
-    quantityMinus?.addEventListener('click', () => {
-        if (quantity <= 1) {
-            return;
+            if (quantity <= 1) {
+                return;
+            }
+
+            updateQuantity(quantity - 1);
+
         }
-
-        updateQuantity(quantity - 1);
-    });
+    );
 
 
     /*
@@ -299,18 +236,32 @@ document.addEventListener('DOMContentLoaded', () => {
      * Увеличить количество
      * =========================================================
      */
+    quantityPlus?.addEventListener(
+        'click',
+        () => {
 
-    quantityPlus?.addEventListener('click', () => {
-        if (!selectedVariant.id) {
-            return;
+            /*
+             * Вариант товара ещё не выбран
+             */
+
+            if (!selectedVariant.id) {
+                return;
+            }
+
+
+            /*
+             * Больше остатка заказать нельзя
+             */
+
+            if (quantity >= selectedVariant.stock) {
+                return;
+            }
+
+
+            updateQuantity(quantity + 1);
+
         }
-
-        if (quantity >= selectedVariant.stock) {
-            return;
-        }
-
-        updateQuantity(quantity + 1);
-    });
+    );
 
 
     /*
@@ -318,11 +269,15 @@ document.addEventListener('DOMContentLoaded', () => {
      * Фильтрация размеров по цвету
      * =========================================================
      */
-
     const updateSizesByColor = (colorId) => {
+
         sizeButtons.forEach((sizeButton) => {
-            sizeButton.hidden = sizeButton.dataset.colorId !== colorId;
+
+            sizeButton.hidden =
+                sizeButton.dataset.colorId !== colorId;
+
         });
+
     };
 
 
@@ -333,25 +288,87 @@ document.addEventListener('DOMContentLoaded', () => {
      */
 
     colorButtons.forEach((colorButton) => {
-        colorButton.addEventListener('click', () => {
-            const colorId = colorButton.dataset.colorId;
 
-            colorButtons.forEach((button) => {
-                button.classList.remove('is-active');
-            });
+        colorButton.addEventListener(
+            'click',
+            () => {
 
-            colorButton.classList.add('is-active');
+                const colorId = colorButton.dataset.colorId;
 
-            sizeButtons.forEach((button) => {
-                button.classList.remove('is-active');
-            });
+                if (selectedColorName) {
+                    selectedColorName.textContent =
+                        colorButton.dataset.colorName;
+                }
 
-            selectedVariant.id = null;
-            selectedVariant.stock = 0;
+                /*
+                 * Активный цвет
+                 */
 
-            updateQuantity(1);
-            updateSizesByColor(colorId);
-        });
+                colorButtons.forEach((button) => {
+
+                    button.classList.remove(
+                        'is-active'
+                    );
+
+                });
+
+                colorButton.classList.add(
+                    'is-active'
+                );
+
+
+                /*
+                 * Сбрасываем активный размер
+                 */
+
+                sizeButtons.forEach((button) => {
+
+                    button.classList.remove(
+                        'is-active'
+                    );
+
+                });
+
+
+                /*
+                 * Сбрасываем выбранный variant
+                 */
+
+                selectedVariant.id = null;
+                selectedVariant.stock = 0;
+
+
+                /*
+                 * Очищаем выбранный variant
+                 * в hidden input формы
+                 */
+
+                if (variantInput) {
+
+                    variantInput.value = '';
+
+                }
+
+
+                /*
+                 * Для нового цвета начинаем с 1
+                 *
+                 * Старые количества других вариантов
+                 * при этом НЕ удаляются.
+                 */
+
+                updateQuantity(1);
+
+
+                /*
+                 * Показываем размеры выбранного цвета
+                 */
+
+                updateSizesByColor(colorId);
+
+            }
+        );
+
     });
 
 
@@ -362,32 +379,97 @@ document.addEventListener('DOMContentLoaded', () => {
      */
 
     sizeButtons.forEach((sizeButton) => {
-        sizeButton.addEventListener('click', () => {
-            if (sizeButton.hidden) {
-                return;
+
+        sizeButton.addEventListener(
+            'click',
+            () => {
+
+                /*
+                 * Скрытый размер выбрать нельзя
+                 */
+
+                if (sizeButton.hidden) {
+                    return;
+                }
+
+
+                /*
+                 * Активный размер
+                 */
+
+                sizeButtons.forEach((button) => {
+
+                    button.classList.remove(
+                        'is-active'
+                    );
+
+                });
+
+                sizeButton.classList.add(
+                    'is-active'
+                );
+
+
+                /*
+                 * Получаем variant
+                 */
+
+                selectedVariant.id =
+                    Number(
+                        sizeButton.dataset.variantId
+                    );
+
+                selectedVariant.stock =
+                    Number(
+                        sizeButton.dataset.stock
+                    );
+
+
+                /*
+                 * Передаём variant в форму
+                 */
+
+                if (variantInput) {
+
+                    variantInput.value =
+                        selectedVariant.id;
+
+                }
+
+
+                /*
+                 * Получаем сохранённое количество
+                 *
+                 * Если пользователь этот вариант
+                 * ещё не выбирал — ставим 1.
+                 */
+
+                const savedQuantity =
+                    quantities.get(
+                        selectedVariant.id
+                    ) ?? 1;
+
+
+                /*
+                 * Показываем количество
+                 */
+
+                updateQuantity(
+                    Math.min(
+                        savedQuantity,
+                        selectedVariant.stock
+                    )
+                );
+
+
+                console.log(
+                    'Выбранный variant:',
+                    selectedVariant
+                );
+
             }
+        );
 
-            sizeButtons.forEach((button) => {
-                button.classList.remove('is-active');
-            });
-
-            sizeButton.classList.add('is-active');
-
-            selectedVariant.id = Number(sizeButton.dataset.variantId);
-            selectedVariant.stock = Number(sizeButton.dataset.stock);
-
-            const savedQuantity =
-                quantities.get(selectedVariant.id) ?? 1;
-
-            updateQuantity(
-                Math.min(
-                    savedQuantity,
-                    selectedVariant.stock
-                )
-            );
-
-            console.log('Выбранный variant:', selectedVariant);
-        });
     });
 
 
@@ -397,10 +479,17 @@ document.addEventListener('DOMContentLoaded', () => {
      * =========================================================
      */
 
-    const activeColor = document.querySelector('.product-color.is-active');
+    const activeColor = document.querySelector(
+        '.product-color.is-active'
+    );
+
 
     if (activeColor) {
-        updateSizesByColor(activeColor.dataset.colorId);
+
+        updateSizesByColor(
+            activeColor.dataset.colorId
+        );
+
     }
 
 
@@ -419,38 +508,95 @@ document.addEventListener('DOMContentLoaded', () => {
      * =========================================================
      */
 
-    const detailTabs = document.querySelectorAll('.product-details__tab');
-    const detailPanels = document.querySelectorAll('.product-details__panel');
+    const detailTabs = document.querySelectorAll(
+        '.product-details__tab'
+    );
+
+    const detailPanels = document.querySelectorAll(
+        '.product-details__panel'
+    );
+
 
     detailTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            const target = tab.dataset.tab;
 
-            if (!target) {
-                return;
+        tab.addEventListener(
+            'click',
+            () => {
+
+                const target =
+                    tab.dataset.tab;
+
+
+                if (!target) {
+                    return;
+                }
+
+
+                /*
+                 * Ищем соответствующую панель
+                 */
+
+                const activePanel =
+                    document.querySelector(
+                        `.product-details__panel[data-panel="${target}"]`
+                    );
+
+
+                if (!activePanel) {
+                    return;
+                }
+
+
+                /*
+                 * Сбрасываем активную вкладку
+                 */
+
+                detailTabs.forEach((item) => {
+
+                    item.classList.remove(
+                        'is-active'
+                    );
+
+                });
+
+
+                /*
+                 * Скрываем все панели
+                 */
+
+                detailPanels.forEach((panel) => {
+
+                    panel.hidden = true;
+
+                    panel.classList.remove(
+                        'is-active'
+                    );
+
+                });
+
+
+                /*
+                 * Активируем выбранную вкладку
+                 */
+
+                tab.classList.add(
+                    'is-active'
+                );
+
+
+                /*
+                 * Показываем выбранную панель
+                 */
+
+                activePanel.hidden = false;
+
+                activePanel.classList.add(
+                    'is-active'
+                );
+
             }
+        );
 
-            const activePanel = document.querySelector(
-                `.product-details__panel[data-panel="${target}"]`
-            );
-
-            if (!activePanel) {
-                return;
-            }
-
-            detailTabs.forEach((item) => {
-                item.classList.remove('is-active');
-            });
-
-            detailPanels.forEach((panel) => {
-                panel.hidden = true;
-                panel.classList.remove('is-active');
-            });
-
-            tab.classList.add('is-active');
-            activePanel.hidden = false;
-            activePanel.classList.add('is-active');
-        });
     });
 
 });

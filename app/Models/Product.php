@@ -20,7 +20,7 @@ class Product extends Model
 
     public function category(): BelongsTo
     {
-        return $this->beLongsTo(Category::class);
+        return $this->belongsTo(Category::class);
     }
 
     public function translations(): HasMany
@@ -36,6 +36,11 @@ class Product extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     public function media(): HasMany

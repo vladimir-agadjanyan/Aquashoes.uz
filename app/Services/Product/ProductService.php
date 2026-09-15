@@ -16,6 +16,7 @@ use App\Repositories\ProductRepository;
 use App\Repositories\ProductTranslationRepository;
 use App\Repositories\ProductVariantRepository;
 use App\Services\ProductPrice\ProductPriceService;
+use App\Services\Review\ReviewService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -28,6 +29,7 @@ class ProductService
         private readonly ProductMediaRepository $productMediaRepository,
         private readonly ProductPriceRepository $productPriceRepository,
         private readonly ProductPriceService $productPriceService,
+        private readonly ReviewService $reviewService,
     ) {}
 
     public function getShowData(Product $product): ProductShowData
@@ -142,6 +144,12 @@ class ProductService
             )
             ->values();
 
+        $reviews = $this->reviewService
+            ->getApprovedReviews($product->id);
+
+        $rating = $this->reviewService
+            ->getRating($product->id);
+
         $mainMedia = $images
             ->first(
                 fn (array $media) => $media['is_main']
@@ -217,6 +225,8 @@ class ProductService
             colors: $colors,
             selectedVariant: $selectedVariant,
             recommendations: $recommendations,
+            reviews: $reviews,
+            rating: $rating,
         );
     }
 

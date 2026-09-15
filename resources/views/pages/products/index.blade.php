@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <div class="products-filter-section mb-2">
+                        <div class="products-filter-section my-2">
                             <h3 class="products-filter-title">
                                 РАЗМЕР
                             </h3>

@@ -9,6 +9,28 @@
 @endsection
 
 @section('content')
+    @if (session('success'))
+        <div class="toast-notification" id="toast-notification">
+
+            <div class="toast-notification__icon">
+                <i class="bi bi-check-lg"></i>
+            </div>
+
+            <div class="toast-notification__content">
+
+                <div class="toast-notification__title">
+                    {{ session('success') }}
+                </div>
+
+                <a href="{{ route('cart.index') }}" class="toast-notification__link">
+                    Перейти в корзину →
+                </a>
+
+            </div>
+
+        </div>
+    @endif
+
     <div class="product-page">
         <div class="container">
 
@@ -106,7 +128,6 @@
                                 @endif
                             </div>
                         @endif
-
                     </div>
 
 
@@ -137,6 +158,7 @@
                             </div>
                         @endif
 
+
                         {{-- Название --}}
                         <h1 class="product-info__title">
                             {{ $data->translation?->name }}
@@ -144,37 +166,47 @@
 
                         {{-- Рейтинг --}}
                         <div class="product-rating">
-                            <div class="product-rating__stars">
-                                ★★★★★
-                            </div>
-                            <span class="product-rating__value">
-                                4.8
-                            </span>
-                            <span class="product-rating__reviews">
-                                (128 отзывов)
-                            </span>
-                            <span class="product-rating__sku">
-                                Код товара: {{ $data->product->id }}
-                            </span>
-                        </div>
 
+                            <div class="product-rating__stars">
+                                @for ($star = 1; $star <= 5; $star++)
+                                    @if ($star <= $data->rating->rounded)
+                                        ★
+                                    @else
+                                        ☆
+                                    @endif
+                                @endfor
+                            </div>
+
+                            @if ($data->rating->count > 0)
+                                <span class="product-rating__value">
+                                    {{ number_format($data->rating->average, 1, '.', '') }}
+                                </span>
+
+                                <span class="product-rating__reviews">
+                                    ({{ $data->rating->count }}
+                                    {{ trans_choice('отзыв|отзыва|отзывов', $data->rating->count) }})
+                                </span>
+                            @else
+                                <span class="product-rating__reviews">
+                                    Нет отзывов
+                                </span>
+                            @endif
+                        </div>
 
                         {{-- =================================================
                              Краткое описание
                         ================================================== --}}
-
                         <p class="product-info__description">
                             {{ $data->translation?->short_description }}
                         </p>
 
                         <div class="product-info__divider"></div>
 
+
                         {{-- =================================================
                              Цены по количеству
                         ================================================== --}}
-
                         @if ($data->prices->isNotEmpty())
-
                             <div
                                 class="product-current-price product-price-grid__item is-active"
                                 data-min-quantity="{{ $data->prices->first()->min_quantity }}"
@@ -203,20 +235,31 @@
                                             data-max-quantity="{{ $price->max_quantity ?? '' }}"
                                             data-price="{{ $price->sale_price ?: $price->price }}"
                                         >
+
                                             <span class="product-wholesale-prices__quantity">
+
                                                 @if ($price->max_quantity)
                                                     от {{ $price->min_quantity }} до {{ $price->max_quantity }} пар
                                                 @else
                                                     от {{ $price->min_quantity }} пар
                                                 @endif
+
                                             </span>
+
                                             <span class="product-wholesale-prices__price">
+
                                                 {{ number_format($price->sale_price ?: $price->price, 0, '.', ' ') }} сум
+
                                             </span>
+
                                         </div>
+
                                     @endforeach
+
                                 </div>
+
                             @endif
+
                         @endif
 
 
@@ -225,41 +268,59 @@
                         ================================================== --}}
 
                         @if ($data->colors->isNotEmpty())
+
                             <div class="product-option">
+
                                 <div class="product-option__label">
+
                                     Цвет:
+
                                     <strong id="selected-color-name">
                                         {{ $data->colors->first()['name'] ?? '—' }}
                                     </strong>
+
                                 </div>
 
+
                                 <div class="product-colors">
+
                                     @foreach ($data->colors as $index => $color)
-                                        <button
-                                            type="button"
-                                            class="product-color {{ $index === 0 ? 'is-active' : '' }}"
-                                            style="--color: {{ $color['hex'] }}"
-                                            data-color-id="{{ $color['id'] }}"
-                                            aria-label="{{ $color['name'] }}"
-                                            title="{{ $color['name'] }}"
-                                        ></button>
+
+                                    <button
+                                        type="button"
+                                        class="product-color {{ $index === 0 ? 'is-active' : '' }}"
+                                        style="--color: {{ $color['hex'] }}"
+                                        data-color-id="{{ $color['id'] }}"
+                                        data-color-name="{{ $color['name'] }}"
+                                        aria-label="{{ $color['name'] }}"
+                                        title="{{ $color['name'] }}"
+                                    ></button>
+
                                     @endforeach
+
                                 </div>
+
                             </div>
+
                         @endif
+
 
                         {{-- =================================================
                              Размер
                         ================================================== --}}
+
                         <div class="product-option">
                             <div class="product-option__header">
                                 <span class="product-option__label">
                                     Размер:
                                 </span>
+
                                 <a href="#" class="product-size-guide">
                                     Таблица размеров
                                 </a>
                             </div>
+
+
                             <div class="product-sizes">
                                 @foreach ($data->variants as $variant)
                                     <button type="button" class="product-size" data-variant-id="{{ $variant['id'] }}" data-color-id="{{ $variant['color_id'] }}" data-stock="{{ $variant['stock'] }}">
@@ -269,48 +330,52 @@
                             </div>
                         </div>
 
+
                         {{-- =================================================
                              Наличие
                         ================================================== --}}
                         <div class="product-stock">
-                            <span class="product-stock__icon">
-                                ✓
-                            </span>
-                            <span>
-                                В наличии
-                            </span>
+                            <span class="product-stock__icon"> ✓ </span>
+                            <span> В наличии </span>
                         </div>
 
                         {{-- =================================================
                              Покупка
                         ================================================== --}}
-                        <div class="product-buy">
+                        <form method="POST" action="{{ route('cart.store') }}" class="product-buy">
+                            @csrf
+                            <input type="hidden" name="product_variant_id" id="product-variant-id">
+                            <input type="hidden" name="quantity" id="product-quantity-input" value="1">
+
                             {{-- Количество --}}
                             <div class="product-quantity">
                                 <button type="button" id="product-quantity-minus" aria-label="Уменьшить количество">
                                     −
                                 </button>
+
                                 <span id="product-quantity-value">
                                     1
                                 </span>
+
                                 <button type="button" id="product-quantity-plus" aria-label="Увеличить количество">
                                     +
                                 </button>
                             </div>
+
                             {{-- В корзину --}}
-                            <button type="button" class="product-add-to-cart">
+                            <button type="submit" class="product-add-to-cart">
                                 <span>
                                     В корзину
                                 </span>
-                                <span class="product-add-to-cart__icon">
-                                    🛒
-                                </span>
+
+                                <i class="bi bi-cart3 product-add-to-cart__icon"></i>
                             </button>
+
                             {{-- Избранное --}}
                             <button type="button" class="product-favorite" aria-label="Добавить в избранное">
                                 ♡
                             </button>
-                        </div>
+                        </form>
 
                     </div>
 
@@ -384,7 +449,6 @@
                     {{-- =================================================
                          Вкладки
                     ================================================== --}}
-
                     <div class="product-details__tabs" role="tablist">
                         <button type="button" class="product-details__tab is-active" data-tab="description" role="tab">
                             Описание
@@ -399,7 +463,7 @@
                         </button>
 
                         <button type="button" class="product-details__tab" data-tab="reviews" role="tab">
-                            Отзывы (128)
+                            Отзывы ({{ $data->rating->count }})
                         </button>
 
                         <button type="button" class="product-details__tab" data-tab="questions" role="tab">
@@ -410,13 +474,11 @@
                     {{-- =================================================
                          Содержимое вкладок
                     ================================================== --}}
-
                     <div class="product-details__content">
 
                         {{-- =================================================
                              Описание
                         ================================================== --}}
-
                         <div class="product-details__panel is-active" data-panel="description" role="tabpanel">
                             <div class="product-details__description">
                                 <h2>
@@ -429,7 +491,6 @@
                         {{-- =================================================
                              Характеристики
                         ================================================== --}}
-
                         <div class="product-details__panel" data-panel="characteristics" role="tabpanel" hidden>
                             <div class="product-details__description">
                                 <h2>Характеристики</h2>
@@ -440,7 +501,6 @@
                         {{-- =================================================
                              Доставка и оплата
                         ================================================== --}}
-
                         <div class="product-details__panel" data-panel="delivery" role="tabpanel" hidden>
                             <div class="product-details__description">
                                 <h2>
@@ -458,22 +518,177 @@
                         {{-- =================================================
                              Отзывы
                         ================================================== --}}
-
                         <div class="product-details__panel" data-panel="reviews" role="tabpanel" hidden>
-                            <div class="product-details__description">
-                                <h2>
-                                    Отзывы покупателей
-                                </h2>
-                                <p>
-                                    Здесь будут отображаться отзывы покупателей.
-                                </p>
+                            <div class="product-reviews">
+                                {{-- Сводка рейтинга --}}
+                                <div class="product-reviews__summary">
+                                    <div class="product-reviews__score">
+                                        <div class="product-reviews__average">
+                                            {{ number_format($data->rating->average, 1, '.', '') }}
+                                        </div>
+
+                                        <div class="product-reviews__stars">
+                                            @for ($star = 1; $star <= 5; $star++)
+                                                @if ($star <= $data->rating->rounded)
+                                                    ★
+                                                @else
+                                                    ☆
+                                                @endif
+                                            @endfor
+                                        </div>
+
+                                        <div class="product-reviews__count">
+                                            {{ $data->rating->count }}
+                                            {{ trans_choice('отзыв|отзыва|отзывов', $data->rating->count) }}
+                                        </div>
+                                    </div>
+
+                                    {{-- Распределение оценок --}}
+                                    <div class="product-reviews__distribution">
+                                        @foreach ($data->rating->distribution as $rating => $ratingData)
+                                            <div class="product-reviews__distribution-row">
+                                                <span class="product-reviews__distribution-label">
+                                                    {{ $rating }}
+                                                    <span>★</span>
+                                                </span>
+
+                                                <div class="product-reviews__distribution-bar">
+                                                    <div class="product-reviews__distribution-progress" style="width: {{ $ratingData['percent'] }}%;"></div>
+                                                </div>
+
+                                                <span class="product-reviews__distribution-count">
+                                                    {{ $ratingData['count'] }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Заголовок списка отзывов --}}
+                                <div class="product-reviews__header">
+                                    <h2 class="product-reviews__title">
+                                        Отзывы покупателей
+                                    </h2>
+
+                                    @auth
+                                        <a href="#review-form" class="product-reviews__button">
+                                            Оставить отзыв
+                                        </a>
+                                    @endauth
+                                </div>
+
+                                {{-- Список отзывов --}}
+                                @if (count($data->reviews) > 0)
+                                    <div class="product-reviews__list">
+                                        @foreach ($data->reviews as $review)
+                                            <article class="product-review">
+                                                <div class="product-review__header">
+                                                    <div class="product-review__author">
+                                                        {{ $review->userName }}
+                                                    </div>
+
+                                                    <time class="product-review__date" datetime="{{ $review->createdAt->toDateString() }}">
+                                                        {{ $review->createdAt->format('d.m.Y') }}
+                                                    </time>
+
+                                                </div>
+
+                                                <div class="product-review__rating">
+                                                    @for ($star = 1; $star <= 5; $star++)
+                                                        @if ($star <= $review->rating)
+                                                            ★
+                                                        @else
+                                                            ☆
+                                                        @endif
+                                                    @endfor
+                                                </div>
+
+                                                <p class="product-review__text">
+                                                    {{ $review->text }}
+                                                </p>
+                                            </article>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="product-reviews__empty">
+                                        <h3>
+                                            Пока нет отзывов
+                                        </h3>
+                                        <p>
+                                            Станьте первым, кто оставит отзыв об этом товаре.
+                                        </p>
+                                    </div>
+                                @endif
+
+                                {{-- Форма отзыва --}}
+                                @auth
+                                    <div class="product-review-form" id="review-form">
+                                        <h2 class="product-review-form__title">
+                                            Оставить отзыв
+                                        </h2>
+
+                                        <p class="product-review-form__subtitle">
+                                            Ваш отзыв появится после проверки модератором.
+                                        </p>
+
+                                        <form action="{{ route('reviews.store', $data->product) }}" method="POST" class="product-review-form__form">
+                                            @csrf
+
+                                            <div class="product-review-form__field">
+                                                <label for="review-rating" class="product-review-form__label">
+                                                    Ваша оценка
+                                                </label>
+
+                                                <select name="rating" id="review-rating" class="product-review-form__input" required>
+                                                    <option value="">
+                                                        Выберите оценку
+                                                    </option>
+                                                    <option value="5">5 — Отлично</option>
+                                                    <option value="4">4 — Хорошо</option>
+                                                    <option value="3">3 — Нормально</option>
+                                                    <option value="2">2 — Плохо</option>
+                                                    <option value="1">1 — Очень плохо</option>
+                                                </select>
+
+                                                @error('rating')
+                                                    <div class="product-review-form__error">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+
+                                            <div class="product-review-form__field">
+                                                <label for="review-text" class="product-review-form__label">
+                                                    Ваш отзыв
+                                                </label>
+
+                                                <textarea name="text" id="review-text" class="product-review-form__textarea" rows="6" minlength="10" maxlength="1000" placeholder="Расскажите о своих впечатлениях от товара..." required>{{ old('text') }}</textarea>
+
+                                                @error('text')
+                                                    <div class="product-review-form__error">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+
+                                            <button type="submit" class="product-review-form__submit">
+                                                Отправить отзыв
+                                            </button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <div class="product-reviews__auth-message">
+                                        <p>
+                                            Чтобы оставить отзыв, необходимо войти в аккаунт.
+                                        </p>
+                                    </div>
+                                @endauth
                             </div>
                         </div>
 
                         {{-- =================================================
                              Вопросы
                         ================================================== --}}
-
                         <div class="product-details__panel" data-panel="questions" role="tabpanel" hidden>
                             <div class="product-details__description">
                                 <h2>
