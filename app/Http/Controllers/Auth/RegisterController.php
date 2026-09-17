@@ -25,6 +25,7 @@ class RegisterController extends Controller
         $data = new RegisterData(
             name: $request->string('name')->toString(),
             email: $request->string('email')->toString(),
+            phone: $request->string('phone')->toString(),
             password: $request->string('password')->toString(),
         );
 

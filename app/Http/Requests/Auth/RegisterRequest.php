@@ -29,6 +29,13 @@ class RegisterRequest extends FormRequest
                 'max:255',
             ],
 
+            'phone' => [
+                'required',
+                'string',
+                'min:9',
+                'max:30',
+            ],
+
             'email' => [
                 'required',
                 'string',

@@ -231,4 +231,10 @@ class CartService
             ' ',
         );
     }
+
+    public function getQuantity(int $userId): int
+    {
+        return $this->cartRepository
+            ->getQuantityByUserId($userId);
+    }
 }

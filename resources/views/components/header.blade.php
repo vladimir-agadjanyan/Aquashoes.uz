@@ -88,7 +88,7 @@
                 <a href="{{ route('cart.index') }}" class="site-header__cart">
                     <i class="bi bi-cart3"></i>
                     <span class="site-header__cart-count">
-                        0
+                        {{ $cartQuantity }}
                     </span>
                 </a>
 

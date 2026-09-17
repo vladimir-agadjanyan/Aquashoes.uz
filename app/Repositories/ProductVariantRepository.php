@@ -63,6 +63,22 @@ class ProductVariantRepository
             ->get();
     }
 
+    public function decreaseStock(int $productVariantId, int $quantity): void
+    {
+        $variant = $this->productVariant
+            ->newQuery()
+            ->lockForUpdate()
+            ->findOrFail($productVariantId);
+
+        if ($variant->stock < $quantity) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'cart' => "Недостаточно товара на складе.",
+            ]);
+        }
+
+        $variant->decrement('stock', $quantity);
+    }
+
     public function delete(ProductVariant $productVariant): void
     {
         $productVariant->delete();

@@ -48,4 +48,12 @@ class CartItemRepository
     {
         $cartItem->delete();
     }
+
+    public function deleteByCartId(int $cartId): void
+    {
+        $this->cartItem
+            ->newQuery()
+            ->where('cart_id', $cartId)
+            ->delete();
+    }
 }

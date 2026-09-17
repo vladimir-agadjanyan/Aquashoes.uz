@@ -57,4 +57,9 @@ class Product extends Model
             'product_color_id'
         )->distinct();
     }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 }

@@ -43,4 +43,13 @@ class CartRepository
             ])
             ->find($cartId);
     }
+
+    public function getQuantityByUserId(int $userId): int
+    {
+        return (int) $this->cart
+            ->newQuery()
+            ->where('user_id', $userId)
+            ->withSum('items', 'quantity')
+            ->value('items_sum_quantity');
+    }
 }

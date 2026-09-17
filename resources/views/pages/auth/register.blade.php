@@ -70,6 +70,32 @@
 
                     </div>
 
+                    <div class="mb-3">
+
+                        <label
+                            for="phone"
+                            class="form-label"
+                        >
+                            Телефон
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            class="form-control @error('phone') is-invalid @enderror"
+                            value="{{ old('phone') }}"
+                            required
+                        >
+
+                        @error('phone')
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                    </div>
+
 
                     <div class="mb-3">
 
