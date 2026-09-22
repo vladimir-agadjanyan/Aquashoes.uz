@@ -6,15 +6,17 @@ use App\DTO\Order\CreateOrderData;
 use App\DTO\Order\CreateOrderItemData;
 use App\DTO\Order\OrderItemViewData;
 use App\DTO\Order\OrderViewData;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
-use App\Repositories\Cart\CartRepository;
 use App\Repositories\Cart\CartItemRepository;
+use App\Repositories\Cart\CartRepository;
 use App\Repositories\OrderItemRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\ProductVariantRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class OrderService
 {
@@ -52,14 +54,14 @@ class OrderService
             $order = $this->orderRepository->create([
                 'user_id' => $data->userId,
                 'order_number' => $this->generateOrderNumber(),
-                'status' => 'pending',
+                'status' => OrderStatus::PENDING,
                 'customer_name' => $data->customerName,
                 'customer_phone' => $data->customerPhone,
                 'customer_email' => $data->customerEmail,
                 'delivery_method' => $data->deliveryMethod,
                 'delivery_address' => $data->deliveryAddress,
                 'payment_method' => $data->paymentMethod,
-                'payment_status' => 'pending',
+                'payment_status' => PaymentStatus::PENDING,
                 'subtotal' => 0,
                 'delivery_price' => 0,
                 'total' => 0,
@@ -164,7 +166,13 @@ class OrderService
             );
     }
 
-    public function getUserOrder(int $userId,string $orderNumber): OrderViewData
+    public function getUserOrdersCount(int $userId): int
+    {
+        return $this->orderRepository
+            ->countByUserId($userId);
+    }
+
+    public function getUserOrder(int $userId, string $orderNumber): OrderViewData
     {
         $order = $this->orderRepository
             ->findByUserIdAndOrderNumber(
@@ -201,10 +209,73 @@ class OrderService
         );
     }
 
+    public function updateStatus(Order $order, OrderStatus $status): Order
+    {
+        if (! $this->canChangeStatus($order->status, $status)) {
+            throw ValidationException::withMessages([
+                'status' => sprintf(
+                    'Нельзя изменить статус заказа с «%s» на «%s».',
+                    $order->status->label(),
+                    $status->label(),
+                ),
+            ]);
+        }
+
+        $order->update([
+            'status' => $status,
+        ]);
+
+        return $order->refresh();
+    }
+
+    private function canChangeStatus(OrderStatus $currentStatus, OrderStatus $newStatus): bool
+    {
+        return match ($currentStatus) {
+            OrderStatus::PENDING => in_array(
+                $newStatus,
+                [
+                    OrderStatus::CONFIRMED,
+                    OrderStatus::CANCELLED,
+                ],
+                true,
+            ),
+
+            OrderStatus::CONFIRMED => in_array(
+                $newStatus,
+                [
+                    OrderStatus::PROCESSING,
+                    OrderStatus::CANCELLED,
+                ],
+                true,
+            ),
+
+            OrderStatus::PROCESSING => in_array(
+                $newStatus,
+                [
+                    OrderStatus::SHIPPED,
+                    OrderStatus::CANCELLED,
+                ],
+                true,
+            ),
+
+            OrderStatus::SHIPPED => in_array(
+                $newStatus,
+                [
+                    OrderStatus::DELIVERED,
+                    OrderStatus::CANCELLED,
+                ],
+                true,
+            ),
+
+            OrderStatus::DELIVERED,
+            OrderStatus::CANCELLED => false,
+        };
+    }
+
     private function generateOrderNumber(): string
     {
         do {
-            $orderNumber = 'AQ-' . now()->format('Ymd') . '-' . random_int(1000, 9999);
+            $orderNumber = 'AQ-'.now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (
             $this->orderRepository->existsByOrderNumber($orderNumber)
         );
@@ -217,6 +288,4 @@ class OrderService
         return $this->orderRepository
             ->findByOrderNumber($orderNumber);
     }
-
-
 }

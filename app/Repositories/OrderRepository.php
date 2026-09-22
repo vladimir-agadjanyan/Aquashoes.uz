@@ -48,6 +48,14 @@ class OrderRepository
             ->paginate($perPage);
     }
 
+    public function countByUserId(int $userId): int
+    {
+        return $this->order
+            ->newQuery()
+            ->where('user_id', $userId)
+            ->count();
+    }
+
     public function findByUserIdAndOrderNumber(int $userId, string $orderNumber): Order
     {
         return $this->order
