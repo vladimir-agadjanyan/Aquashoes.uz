@@ -12,6 +12,7 @@ use App\Repositories\Cart\CartItemRepository;
 use App\Repositories\Cart\CartRepository;
 use App\Repositories\ProductVariantRepository;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class CartService
 {
@@ -27,7 +28,7 @@ class CartService
             ->find($data->productVariantId);
 
         if ($data->quantity > $variant->stock) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'quantity' => "Доступно только {$variant->stock} шт.",
             ]);
         }
@@ -50,7 +51,7 @@ class CartService
             $newQuantity = $cartItem->quantity + $data->quantity;
 
             if ($newQuantity > $variant->stock) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'quantity' => "В наличии только {$variant->stock} шт. Вы уже добавили {$cartItem->quantity} шт.",
                 ]);
             }
@@ -199,7 +200,7 @@ class CartService
         $stock = $cartItem->productVariant->stock;
 
         if ($data->quantity > $stock) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'quantity' => "Доступно только {$stock} шт.",
             ]);
         }

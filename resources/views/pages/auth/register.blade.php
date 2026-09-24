@@ -2,157 +2,305 @@
 
 @section('content')
 
-    <div class="container">
+<main class="login-page register-page">
 
-        <div class="row justify-content-center">
+    <div class="login-page__background">
 
-            <div class="col-md-6">
+        <div class="login-page__wave login-page__wave--one"></div>
+        <div class="login-page__wave login-page__wave--two"></div>
+        <div class="login-page__wave login-page__wave--three"></div>
 
-                <h1>Регистрация</h1>
+        <div class="login-page__shell">
+            <img
+                src="{{ Vite::asset('resources/images/decor/shell_login.png') }}"
+                alt=""
+            >
+        </div>
 
-                <form
-                    method="POST"
-                    action="{{ route('register.store') }}"
-                >
-                    @csrf
+        <div class="login-page__brand">
 
-                    <div class="mb-3">
+            <strong>
+                AQUASHOES.UZ
+            </strong>
 
-                        <label
-                            for="name"
-                            class="form-label"
-                        >
-                            Имя
-                        </label>
+            <span>
+                Больше, чем обувь
+            </span>
 
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            class="form-control @error('name') is-invalid @enderror"
-                            value="{{ old('name') }}"
-                            required
-                            autofocus
-                        >
+            <span>
+                для воды
+            </span>
 
-                        @error('name')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
+        </div>
 
-                    </div>
+        <div class="login-page__slogan">
 
+            <span>
+                Ближе к воде
+            </span>
 
-                    <div class="mb-3">
+            <span>
+                Ближе к себе
+            </span>
 
-                        <label
-                            for="email"
-                            class="form-label"
-                        >
-                            Email
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            class="form-control @error('email') is-invalid @enderror"
-                            value="{{ old('email') }}"
-                            required
-                        >
-
-                        @error('email')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label
-                            for="phone"
-                            class="form-label"
-                        >
-                            Телефон
-                        </label>
-
-                        <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            class="form-control @error('phone') is-invalid @enderror"
-                            value="{{ old('phone') }}"
-                            required
-                        >
-
-                        @error('phone')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-
-                    </div>
-
-
-                    <div class="mb-3">
-
-                        <label
-                            for="password"
-                            class="form-label"
-                        >
-                            Пароль
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-control @error('password') is-invalid @enderror"
-                            required
-                        >
-
-                        @error('password')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-
-                    </div>
-
-
-                    <div class="mb-4">
-
-                        <label
-                            for="password_confirmation"
-                            class="form-label"
-                        >
-                            Подтвердите пароль
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            class="form-control"
-                            required
-                        >
-
-                    </div>
-
-
-                    <button type="submit" class="btn btn-primary">
-                        Зарегистрироваться
-                    </button>
-
-                </form>
-
-            </div>
+            <div class="login-page__slogan-line"></div>
 
         </div>
 
     </div>
+
+    <div class="container">
+
+        <div class="login-page__content">
+
+            <section class="login-page__card">
+
+                <div class="login-page__card-header">
+
+                    <span class="login-page__eyebrow">
+                        Добро пожаловать
+                    </span>
+
+                    <h1 class="login-page__title">
+                        Регистрация
+                    </h1>
+
+                    <p class="login-page__description">
+                        Создайте аккаунт, чтобы оформлять
+                        заказы и управлять своими данными.
+                    </p>
+
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ route('register.store') }}"
+                    class="login-page__form"
+                >
+                    @csrf
+
+                    {{-- Имя --}}
+
+                    <div class="login-page__form-group">
+
+                        <label
+                            for="name"
+                            class="login-page__form-label"
+                        >
+                            Имя
+                        </label>
+
+                        <div class="login-page__input-wrapper">
+
+                            <i class="bi bi-person login-page__input-icon"></i>
+
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value="{{ old('name') }}"
+                                class="login-page__form-input @error('name') login-page__form-input--error @enderror"
+                                autocomplete="name"
+                                placeholder="Введите имя"
+                                required
+                                autofocus
+                            >
+
+                        </div>
+
+                        @error('name')
+                            <span class="login-page__form-error">
+                                {{ $message }}
+                            </span>
+                        @enderror
+
+                    </div>
+
+                    {{-- Email --}}
+
+                    <div class="login-page__form-group">
+
+                        <label
+                            for="email"
+                            class="login-page__form-label"
+                        >
+                            Email
+                        </label>
+
+                        <div class="login-page__input-wrapper">
+
+                            <i class="bi bi-envelope login-page__input-icon"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="{{ old('email') }}"
+                                class="login-page__form-input @error('email') login-page__form-input--error @enderror"
+                                autocomplete="email"
+                                placeholder="Введите email"
+                                required
+                            >
+
+                        </div>
+
+                        @error('email')
+                            <span class="login-page__form-error">
+                                {{ $message }}
+                            </span>
+                        @enderror
+
+                    </div>
+
+                    {{-- Телефон --}}
+
+                    <div class="login-page__form-group">
+
+                        <label
+                            for="phone"
+                            class="login-page__form-label"
+                        >
+                            Телефон
+                        </label>
+
+                        <div class="login-page__input-wrapper">
+
+                            <i class="bi bi-telephone login-page__input-icon"></i>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                value="{{ old('phone') }}"
+                                class="login-page__form-input @error('phone') login-page__form-input--error @enderror"
+                                autocomplete="tel"
+                                placeholder="+998 __ ___ __ __"
+                                required
+                            >
+
+                        </div>
+
+                        @error('phone')
+                            <span class="login-page__form-error">
+                                {{ $message }}
+                            </span>
+                        @enderror
+
+                    </div>
+
+                    {{-- Пароль --}}
+
+                    <div class="login-page__form-group">
+
+                        <label
+                            for="password"
+                            class="login-page__form-label"
+                        >
+                            Пароль
+                        </label>
+
+                        <div class="login-page__input-wrapper">
+
+                            <i class="bi bi-lock login-page__input-icon"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="login-page__form-input @error('password') login-page__form-input--error @enderror"
+                                autocomplete="new-password"
+                                placeholder="Введите пароль"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="login-page__password-toggle"
+                                aria-label="Показать пароль"
+                            >
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                        @error('password')
+                            <span class="login-page__form-error">
+                                {{ $message }}
+                            </span>
+                        @enderror
+
+                    </div>
+
+                    {{-- Подтверждение пароля --}}
+
+                    <div class="login-page__form-group">
+
+                        <label
+                            for="password_confirmation"
+                            class="login-page__form-label"
+                        >
+                            Подтвердите пароль
+                        </label>
+
+                        <div class="login-page__input-wrapper">
+
+                            <i class="bi bi-lock-fill login-page__input-icon"></i>
+
+                            <input
+                                type="password"
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                class="login-page__form-input"
+                                autocomplete="new-password"
+                                placeholder="Повторите пароль"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="login-page__password-toggle"
+                                aria-label="Показать пароль"
+                            >
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    {{-- Submit --}}
+
+                    <button
+                        type="submit"
+                        class="login-page__submit"
+                    >
+                        <span>
+                            Зарегистрироваться
+                        </span>
+
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="login-page__register">
+
+                    <span>
+                        Уже есть аккаунт?
+                    </span>
+
+                    <a href="{{ route('login') }}">
+                        Войти
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
 
 @endsection

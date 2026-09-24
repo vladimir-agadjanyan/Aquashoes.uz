@@ -5,7 +5,7 @@ namespace App\DTO\Cart;
 final readonly class CartViewData
 {
     /**
-     * @param CartItemViewData[] $items
+     * @param  CartItemViewData[]  $items
      */
     public function __construct(
         public array $items,

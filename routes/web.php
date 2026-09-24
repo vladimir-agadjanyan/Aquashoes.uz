@@ -1,16 +1,17 @@
 <?php
 
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('pages.home');
 });
 
 Route::middleware('guest')->group(function () {
@@ -24,6 +25,7 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/account', [AccountController::class, 'index'])->name('account.index');
     Route::post('/logout', LogoutController::class)->name('logout');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.store');
@@ -32,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{orderNumber}', [OrderController::class, 'show'])->name('orders.show');
     Route::get('/checkout', [OrderController::class, 'create'])->name('checkout');
     Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
-    Route::get('/order/{orderNumber}/success', [OrderController::class, 'success']) ->name('orders.success');
+    Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])->name('orders.success');
+    Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
 
 });

@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\DTO\Product\ProductVariantData;
 use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 
 class ProductVariantRepository
 {
@@ -71,8 +72,8 @@ class ProductVariantRepository
             ->findOrFail($productVariantId);
 
         if ($variant->stock < $quantity) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'cart' => "Недостаточно товара на складе.",
+            throw ValidationException::withMessages([
+                'cart' => 'Недостаточно товара на складе.',
             ]);
         }
 

@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DTO\Cart\AddCartItemData;
-use App\DTO\Cart\UpdateCartItemData;
 use App\Http\Requests\Cart\AddCartItemRequest;
-use App\Models\CartItem;
 use App\Services\Cart\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,5 +39,4 @@ class CartController extends Controller
             'Товар добавлен в корзину.'
         );
     }
-
 }

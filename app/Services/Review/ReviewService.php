@@ -7,12 +7,10 @@ use App\DTO\Review\ProductRatingViewData;
 use App\DTO\Review\ReviewViewData;
 use App\Models\Review;
 use App\Repositories\ReviewRepository;
-use Illuminate\Database\Eloquent\Collection;
 
 class ReviewService
 {
-    public function __construct(private readonly ReviewRepository $reviewRepository)
-    {}
+    public function __construct(private readonly ReviewRepository $reviewRepository) {}
 
     public function create(CreateReviewData $data): Review
     {

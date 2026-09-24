@@ -17,8 +17,13 @@ use Filament\Tables\Table;
 class ReviewResource extends Resource
 {
     protected static ?string $model = Review::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?int $navigationSort = 5;
+
     protected static ?string $recordTitleAttribute = 'id';
+
     public static function getNavigationLabel(): string
     {
         return 'Отзывы';

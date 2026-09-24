@@ -18,10 +18,17 @@ class ProductsTable
     {
         return $table
             ->modifyQueryUsing(
-                fn (Builder $query) => $query->with('translations')
+                fn (Builder $query) => $query
+                    ->with([
+                        'translations',
+                        'category.translations',
+                    ])
+                    ->withCount('variants')
             )
             ->defaultSort('id', 'desc')
+
             ->columns([
+
                 TextColumn::make('id')
                     ->label('ID')
                     ->sortable(),
@@ -29,24 +36,66 @@ class ProductsTable
                 TextColumn::make('name_ru')
                     ->label('Название')
                     ->state(
-                        fn (Product $record) => $record->translations
+                        fn (Product $record): ?string => $record
+                            ->translations
                             ->firstWhere('locale', 'ru')
                             ?->name
-                    ),
+                    )
+                    ->searchable(
+                        query: function (
+                            Builder $query,
+                            string $search
+                        ): Builder {
+                            return $query->whereHas(
+                                'translations',
+                                fn (Builder $query) => $query
+                                    ->where('locale', 'ru')
+                                    ->where(
+                                        'name',
+                                        'like',
+                                        "%{$search}%"
+                                    )
+                            );
+                        }
+                    )
+                    ->wrap(),
+
+                TextColumn::make('category_name')
+                    ->label('Категория')
+                    ->state(
+                        fn (Product $record): ?string => $record
+                            ->category
+                            ?->translations
+                            ->firstWhere('locale', 'ru')
+                            ?->name
+                    )
+                    ->placeholder('—'),
+
+                TextColumn::make('variants_count')
+                    ->label('Варианты')
+                    ->sortable(),
 
                 ToggleColumn::make('is_active')
                     ->label('Активен'),
+
+                TextColumn::make('sort_order')
+                    ->label('Сортировка')
+                    ->sortable(),
 
                 TextColumn::make('created_at')
                     ->label('Дата')
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
+
             ])
+
             ->filters([])
+
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
             ])
+
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

@@ -16,10 +16,9 @@ class ReviewForm
                 TextInput::make('product_name')
                     ->label('Товар')
                     ->formatStateUsing(
-                        fn ($record): string =>
-                            $record->product?->translations
-                                ?->firstWhere('locale', 'ru')
-                                ?->name
+                        fn ($record): string => $record->product?->translations
+                            ?->firstWhere('locale', 'ru')
+                            ?->name
                             ?? "Товар #{$record->product_id}"
                     )
                     ->disabled()

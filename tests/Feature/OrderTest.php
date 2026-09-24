@@ -12,6 +12,7 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Order\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class OrderTest extends TestCase
@@ -127,7 +128,7 @@ class OrderTest extends TestCase
             ]);
 
         $this->expectException(
-            \Illuminate\Validation\ValidationException::class
+            ValidationException::class
         );
 
         app(OrderService::class)->create(
@@ -151,7 +152,7 @@ class OrderTest extends TestCase
         $user = User::factory()->create();
 
         $this->expectException(
-            \Illuminate\Validation\ValidationException::class
+            ValidationException::class
         );
 
         app(OrderService::class)->create(
@@ -522,7 +523,7 @@ class OrderTest extends TestCase
             $this->fail(
                 'Ожидалось ValidationException из-за недостаточного остатка.'
             );
-        } catch (\Illuminate\Validation\ValidationException) {
+        } catch (ValidationException) {
             // Ожидаемое исключение.
         }
 

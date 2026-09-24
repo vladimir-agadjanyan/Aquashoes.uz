@@ -60,7 +60,7 @@
 
                         <ul class="dropdown-menu dropdown-menu-end site-header__dropdown-menu">
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ route('account.index') }}">
                                     <i class="bi bi-person-circle"></i>
                                     Личный кабинет
                                 </a>

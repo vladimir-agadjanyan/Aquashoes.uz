@@ -2,15 +2,15 @@
 
 namespace App\Filament\Resources\Reviews\Tables;
 
+use App\Models\Review;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use App\Models\Review;
-use Filament\Actions\Action;
-use Filament\Actions\BulkAction;
 
 class ReviewsTable
 {
@@ -22,15 +22,14 @@ class ReviewsTable
                     'product.translations',
                 ])
             )
-            
+
             ->columns([
                 TextColumn::make('product_id')
                     ->label('Товар')
                     ->formatStateUsing(
-                        fn (Review $record): string =>
-                            $record->product?->translations
-                                ?->firstWhere('locale', 'ru')
-                                ?->name
+                        fn (Review $record): string => $record->product?->translations
+                            ?->firstWhere('locale', 'ru')
+                            ?->name
                             ?? '—'
                     )
                     ->searchable()

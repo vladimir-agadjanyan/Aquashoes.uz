@@ -10,8 +10,7 @@ use Illuminate\Http\RedirectResponse;
 
 class ReviewController extends Controller
 {
-    public function __construct(private readonly ReviewService $reviewService)
-    {}
+    public function __construct(private readonly ReviewService $reviewService) {}
 
     public function store(CreateReviewRequest $request, Product $product): RedirectResponse
     {
