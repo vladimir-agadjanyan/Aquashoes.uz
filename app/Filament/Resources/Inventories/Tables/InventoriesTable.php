@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\Inventories\Tables;
 
 use App\Exports\InventoryExport;
+use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\ProductColor;
+use App\Models\ProductSize;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -88,7 +91,7 @@ class InventoriesTable
                 SelectFilter::make('product_id')
                     ->label('Товар')
                     ->options(
-                        \App\Models\Product::query()
+                        Product::query()
                             ->with('translations')
                             ->get()
                             ->mapWithKeys(function ($product) {
@@ -118,7 +121,7 @@ class InventoriesTable
                 SelectFilter::make('product_color_id')
                     ->label('Цвет')
                     ->options(
-                        \App\Models\ProductColor::query()
+                        ProductColor::query()
                             ->with('translations')
                             ->get()
                             ->mapWithKeys(function ($color) {
@@ -148,8 +151,8 @@ class InventoriesTable
                 SelectFilter::make('product_size_id')
                     ->label('Размер')
                     ->options(
-                        \App\Models\ProductSize::query()
-                            ->orderBy('name')
+                        ProductSize::query()
+                            ->orderBy('name', 'asc')
                             ->pluck('name', 'id')
                             ->toArray()
                     )
