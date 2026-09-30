@@ -13,8 +13,8 @@
 
             {{-- Brand --}}
             <div class="site-footer__brand">
-                <a href="{{ url('/') }}" class="site-footer__logo">
-                    <img src="{{ Vite::asset('resources/images/logo/logo.png') }}" alt="Aquashoes.uz">
+                <a href="{{ route('home') }}" class="site-footer__logo">
+                    <img src="{{Storage::disk('public')->url(setting('logo_footer')) }}" alt="Aquashoes.uz">
                 </a>
 
                 <p class="site-footer__description">
@@ -64,21 +64,21 @@
                 <div class="site-footer__contact">
                     <i class="bi bi-geo-alt"></i>
                     <span>
-                        Ташкент, Узбекистан
+                        {{ setting('address') }}
                     </span>
                 </div>
 
                 <div class="site-footer__contact">
                     <i class="bi bi-telephone"></i>
-                    <a href="tel:+998993351535">
-                        +998 99 335-15-35
+                    <a href="tel:{{ setting('phone') }}">
+                        {{ setting('phone_text') }}
                     </a>
                 </div>
 
                 <div class="site-footer__contact">
                     <i class="bi bi-envelope"></i>
-                    <a href="mailto:info@aquashoes.uz">
-                        info@aquashoes.uz
+                    <a href="mailto:{{ setting('email') }}">
+                        {{ setting('email') }}
                     </a>
                 </div>
 
