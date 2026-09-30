@@ -197,8 +197,10 @@ class InventoryExport implements
         $sizeId = $this->filters['product_size_id']['value'] ?? null;
 
         if (filled($sizeId)) {
-            $size = ProductSize::find($sizeId);
-
+            $size = ProductSize::query()
+                ->where('id', $sizeId)
+                ->first();
+                    
             $filters[] = 'Размер: ' . (
                 $size?->name
                 ?? 'Размер #' . $sizeId

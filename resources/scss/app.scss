@@ -8,17 +8,18 @@
 @use "components/footer";
 
 // pages
-@use "pages/home";
 @use "pages/account";
 @use "pages/cart";
+@use "pages/contact";
 @use "pages/checkout";
+@use "pages/home";
+@use "pages/login";
 @use "pages/orders";
 @use "pages/order-show";
 @use "pages/profile";
 @use "pages/products";
 @use "pages/product";
 @use "pages/success";
-@use "pages/login";
 
 // import
 @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css");

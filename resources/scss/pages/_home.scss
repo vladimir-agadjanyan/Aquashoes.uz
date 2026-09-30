@@ -491,29 +491,21 @@
 // ============================================================
 // FEATURES / TEAL SECTION
 // ============================================================
-
 .home-features {
     position: relative;
     z-index: 3;
-
     padding: 4px 0 30px;
 
     &__inner {
         position: relative;
-
         display: grid;
         grid-template-columns: 270px minmax(0, 1fr);
         gap: 30px;
-
         min-height: 390px;
         padding: 38px 42px 42px;
-
         overflow: hidden;
-
         border-radius: 18px;
-
         color: #fff;
-
         background:
             radial-gradient(
                 circle at 15% 80%,
@@ -538,9 +530,7 @@
             content: '';
             position: absolute;
             inset: 0;
-
             opacity: 0.16;
-
             background-image:
                 radial-gradient(
                     circle,
@@ -549,7 +539,6 @@
                 );
 
             background-size: 32px 32px;
-
             mask-image: linear-gradient(
                 to bottom,
                 transparent,
@@ -563,7 +552,6 @@
     // --------------------------------------------------------
     // Intro
     // --------------------------------------------------------
-
     &__intro {
         position: relative;
         z-index: 4;
@@ -580,7 +568,6 @@
 
     &__title {
         margin: 13px 0 0;
-
         color: #fff;
         font-size: 36px;
         font-weight: 400;
@@ -589,12 +576,9 @@
 
     &__bubble {
         position: relative;
-
         display: inline-block;
-
         margin-top: 26px;
-        margin-left: 30px;
-
+        margin-left: 42px;
         max-width: 160px;
         padding: 16px 20px;
 
@@ -853,27 +837,20 @@
 
     &__eyebrow {
         display: inline-block;
-
         position: relative;
-
         color: var(--home-teal);
         font-family: Georgia, 'Times New Roman', serif;
         font-size: 25px;
         font-style: italic;
         line-height: 1;
-
         &::after {
             content: '';
-
             position: absolute;
             left: 0;
             bottom: -9px;
-
             width: 72px;
             height: 2px;
-
             background: var(--home-teal);
-
             transform: rotate(-3deg);
         }
     }
@@ -1059,11 +1036,9 @@
 
     &__inner {
         position: relative;
-
         display: grid;
         grid-template-columns: 250px minmax(0, 1fr);
         gap: 40px;
-
         min-height: 235px;
     }
 
@@ -1074,13 +1049,12 @@
 
     &__eyebrow {
         position: relative;
-
         display: inline-block;
-
         color: var(--home-teal);
         font-family: Georgia, 'Times New Roman', serif;
         font-size: 26px;
         font-style: italic;
+        line-height: 1.2;
 
         &::after {
             content: '';
@@ -1088,19 +1062,15 @@
             position: absolute;
             left: 0;
             bottom: -8px;
-
             width: 72px;
             height: 2px;
-
             background: var(--home-teal);
-
             transform: rotate(-3deg);
         }
     }
 
     &__title {
         margin: 18px 0 0;
-
         color: var(--home-ink);
         font-size: 29px;
         font-weight: 600;
@@ -1111,9 +1081,7 @@
         position: absolute;
         left: -5px;
         bottom: -22px;
-
         width: 185px;
-
         transform: rotate(-7deg);
 
         img {
@@ -1125,24 +1093,19 @@
     &__steps {
         position: relative;
         z-index: 3;
-
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-
         padding-top: 30px;
     }
 
     &__bubble {
         position: absolute;
         z-index: 4;
-        left: 165px;
-        top: 25px;
-
+        left: 132px;
+        top: 47px;
         padding: 11px 20px;
-
         border: 1px solid var(--home-teal);
         border-radius: 50%;
-
         color: var(--home-teal);
         font-family: Georgia, 'Times New Roman', serif;
         font-size: 14px;

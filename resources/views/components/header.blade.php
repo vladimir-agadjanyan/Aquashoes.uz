@@ -3,8 +3,8 @@
         <div class="site-header__inner">
 
             {{-- Logo --}}
-            <a href="{{ url('/') }}" class="site-header__logo">
-                <img src="{{ Vite::asset('resources/images/logo/logo.png') }}" alt="Aquashoes.uz">
+            <a href="{{ route('home') }}" class="site-header__logo">
+                <img src="{{Storage::disk('public')->url(setting('logo_footer')) }}" alt="Aquashoes.uz">
             </a>
 
             {{-- Navigation --}}
@@ -17,17 +17,14 @@
                     Доставка и оплата
                 </a>
 
-                <a href="#about" class="site-header__link">
-                    О нас
-                </a>
-
-                <a href="#reviews" class="site-header__link">
-                    Отзывы
-                </a>
-
                 <a href="#questions" class="site-header__link">
                     Вопросы
                 </a>
+
+                <a href="{{ route('contacts') }}" class="site-header__link">
+                    Контакты
+                </a>
+
             </nav>
 
 

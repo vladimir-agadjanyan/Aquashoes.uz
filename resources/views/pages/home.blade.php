@@ -174,7 +174,6 @@
 
             <div class="home-features__inner">
 
-
                 {{-- Левая часть --}}
                 <div class="home-features__intro">
 
@@ -388,265 +387,169 @@
     {{-- =========================================================
         STATS
     ========================================================== --}}
-
     <section class="home-stats">
-
         <div class="container">
-
             <div class="home-stats__inner">
 
-
-                <div class="home-stats__decoration">
-                    <img src="{{ Vite::asset('resources/images/home/seaweed.png') }}" alt="">
-                </div>
-
-
                 <div class="home-stat">
-
                     <i class="bi bi-calendar3"></i>
-
                     <strong>7 дней</strong>
-
                     <span>
                         на возврат<br>
                         и обмен
                     </span>
-
                 </div>
 
-
                 <div class="home-stat">
-
                     <i class="bi bi-lightning"></i>
-
                     <strong>5000+</strong>
-
                     <span>
                         проданных пар
                     </span>
-
                 </div>
 
-
                 <div class="home-stat">
-
                     <i class="bi bi-people"></i>
-
                     <strong>98%</strong>
-
                     <span>
                         клиентов довольны<br>
                         нашей продукцией
                     </span>
-
                 </div>
 
-
                 <div class="home-stat">
-
                     <i class="bi bi-shield-check"></i>
-
                     <strong>1 год</strong>
-
                     <span>
                         гарантии<br>
                         на качество
                     </span>
-
                 </div>
 
-
                 <div class="home-stat">
-
                     <i class="bi bi-infinity"></i>
-
                     <strong>Без предоплаты</strong>
-
                     <span>
                         оплата при получении
                     </span>
-
                 </div>
 
             </div>
-
         </div>
-
     </section>
 
 
     {{-- =========================================================
         CATEGORIES
     ========================================================== --}}
-
     <section class="home-categories" id="categories">
         <div class="container">
             <div class="home-section-heading">
-
                 <div>
-
                     <div class="home-section-heading__eyebrow">
                         популярные категории
                     </div>
-
                     <h2 class="home-section-heading__title">
                         Найдите свою пару
                     </h2>
-
                 </div>
-
 
                 <a href="#" class="home-section-heading__link">
                     <span>Смотреть все модели</span>
                     <i class="bi bi-arrow-right"></i>
                 </a>
-
             </div>
 
-
             <div class="home-categories__grid">
-
-
-                {{-- Мужские --}}
                 <a href="#" class="home-category">
-
                     <div class="home-category__image">
                         <img src="{{ Vite::asset('resources/images/home/categoty-men.png') }}" alt="Аквашузы для мужчин">
                     </div>
-
                     <div class="home-category__content">
-
                         <span class="home-category__eyebrow">
                             МУЖСКИЕ МОДЕЛИ
                         </span>
-
                         <h3>
                             Аквашузы для мужчин
                         </h3>
-
                         <p>
                             Комфорт и защита
                             в любых условиях
                         </p>
-
                         <span class="home-category__arrow">
                             <i class="bi bi-arrow-right"></i>
                         </span>
-
                     </div>
-
                 </a>
 
-
-                {{-- Женские --}}
-
                 <a href="#" class="home-category">
-
                     <div class="home-category__image">
                         <img src="{{ Vite::asset('resources/images/home/category-women.png') }}" alt="Аквашузы для женщин">
                     </div>
-
                     <div class="home-category__content">
-
                         <span class="home-category__eyebrow">
                             ЖЕНСКИЕ МОДЕЛИ
                         </span>
-
                         <h3>
                             Аквашузы для женщин
                         </h3>
-
                         <p>
                             Лёгкость и стиль
                             на пляже и в воде
                         </p>
-
                         <span class="home-category__arrow">
                             <i class="bi bi-arrow-right"></i>
                         </span>
-
                     </div>
-
                 </a>
 
-
-                {{-- Детские --}}
-
                 <a href="#" class="home-category">
-
                     <div class="home-category__image">
                         <img src="{{ Vite::asset('resources/images/home/category-kids.png') }}" alt="Аквашузы для детей">
                     </div>
-
                     <div class="home-category__content">
-
                         <span class="home-category__eyebrow">
                             ДЕТСКИЕ МОДЕЛИ
                         </span>
-
                         <h3>
                             Аквашузы для детей
                         </h3>
-
                         <p>
                             Безопасность и комфорт
                             для маленьких ножек
                         </p>
-
                         <span class="home-category__arrow">
                             <i class="bi bi-arrow-right"></i>
                         </span>
-
                     </div>
-
                 </a>
 
-
-                {{-- Спорт --}}
-
                 <a href="#" class="home-category">
-
                     <div class="home-category__image">
-
                         <img src="{{ Vite::asset('resources/images/home/category-sport.png') }}" alt="Аквашузы для спорта">
-
                     </div>
-
                     <div class="home-category__content">
-
                         <span class="home-category__eyebrow">
                             ДЛЯ СПОРТА И ЗАЛА
                         </span>
-
                         <h3>
                             Аквашузы для спорта
                         </h3>
-
                         <p>
                             Отличный выбор для
                             зала, йоги и фитнеса
                         </p>
-
                         <span class="home-category__arrow">
                             <i class="bi bi-arrow-right"></i>
                         </span>
-
                     </div>
-
                 </a>
-
-
             </div>
-
-
             {{-- Маленькая декоративная морская звезда --}}
-
             <div class="home-categories__starfish">
                 <img src="{{ Vite::asset('resources/images/home/starfish.png') }}" alt="">
             </div>
-
         </div>
-
     </section>
 
 
@@ -658,7 +561,7 @@
             <div class="home-how__inner">
                 <div class="home-how__intro">
                     <div class="home-how__eyebrow">
-                        как мы работаем
+                        как мы <br>работаем
                     </div>
                     {{-- <h2 class="home-how__title">
                         Просто, быстро<br>
@@ -667,160 +570,108 @@
                     <div class="home-how__turtle">
                         <img src="{{ Vite::asset('resources/images/home/turtele.png') }}" alt="">
                     </div>
-
                 </div>
 
                 <div class="home-how__steps">
-                    {{-- 01 --}}
-
                     <article class="home-step">
-
                         <span class="home-step__number">
                             01
                         </span>
-
                         <div class="home-step__icon">
                             <i class="bi bi-bag"></i>
                         </div>
-
                         <h3>
                             Выбор модели
                         </h3>
-
                         <p>
                             Вы выбираете аквашузы
                             и оформляете заказ
                         </p>
-
                         <i class="bi bi-arrow-right home-step__arrow"></i>
-
                     </article>
 
-
-                    {{-- 02 --}}
-
                     <article class="home-step">
-
                         <span class="home-step__number">
                             02
                         </span>
-
                         <div class="home-step__icon">
                             <i class="bi bi-file-earmark-text"></i>
                         </div>
-
                         <h3>
                             Подтверждение
                         </h3>
-
                         <p>
                             Мы связываемся
                             с вами для подтверждения
                         </p>
-
                         <i class="bi bi-arrow-right home-step__arrow"></i>
-
                     </article>
 
-
-                    {{-- 03 --}}
-
                     <article class="home-step">
-
                         <span class="home-step__number">
                             03
                         </span>
-
                         <div class="home-step__icon">
                             <i class="bi bi-box-seam"></i>
                         </div>
-
                         <h3>
                             Доставка
                         </h3>
-
                         <p>
                             Быстрая доставка
                             по Ташкенту
                             и Узбекистану
                         </p>
-
                         <i class="bi bi-arrow-right home-step__arrow"></i>
-
                     </article>
 
-
-                    {{-- 04 --}}
-
                     <article class="home-step">
-
                         <span class="home-step__number">
                             04
                         </span>
-
                         <div class="home-step__icon">
                             <i class="bi bi-person-check"></i>
                         </div>
-
                         <h3>
                             Получение
                         </h3>
-
                         <p>
                             Вы получаете заказ
                             и примеряете
                             на месте
                         </p>
-
                         <i class="bi bi-arrow-right home-step__arrow"></i>
-
                     </article>
 
-
-                    {{-- 05 --}}
-
                     <article class="home-step">
-
                         <span class="home-step__number">
                             05
                         </span>
-
                         <div class="home-step__icon">
                             <i class="bi bi-emoji-smile"></i>
                         </div>
-
                         <h3>
                             Наслаждение
                         </h3>
-
                         <p>
                             Носите с комфортом
                             и наслаждайтесь
                             каждым шагом
                         </p>
-
                     </article>
-
-
                 </div>
-
 
                 <div class="home-how__bubble">
                     Быстро, просто<br>
                     и надёжно!
                 </div>
 
-
                 <div class="home-how__seaweed">
                     <img src="{{ Vite::asset('resources/images/home/seaweed.png') }}" alt="">
                 </div>
-
             </div>
-
         </div>
-
     </section>
-
 
 </main>
 

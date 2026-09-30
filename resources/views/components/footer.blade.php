@@ -50,7 +50,7 @@
                     Вопросы
                 </a>
 
-                <a href="{{ url('/#contacts') }}" class="site-footer__link">
+                <a href="{{ route('contacts') }}" class="site-footer__link">
                     Контакты
                 </a>
             </nav>
