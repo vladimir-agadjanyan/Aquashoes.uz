@@ -5,9 +5,7 @@
 
 .contacts-hero {
     position: relative;
-
     padding: 34px 0 72px;
-
     overflow: hidden;
 }
 
@@ -15,16 +13,13 @@
     display: flex;
     align-items: center;
     gap: 10px;
-
     margin-bottom: 34px;
-
     color: #6e7775;
     font-size: 13px;
 
     a {
         color: #17323a;
         text-decoration: none;
-
         &:hover {
             color: #08758d;
         }
@@ -38,19 +33,15 @@
 
 .contacts-hero__content {
     position: relative;
-
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-
     min-height: 150px;
 }
 
 .contacts-hero__eyebrow {
     display: inline-block;
-
     margin-bottom: 8px;
-
     color: #08758d;
     font-family: Georgia, 'Times New Roman', serif;
     font-size: 20px;
@@ -59,7 +50,6 @@
 
 .contacts-hero__title {
     margin: 0;
-
     color: #17323a;
     font-size: clamp(42px, 5vw, 72px);
     font-weight: 700;
@@ -68,14 +58,12 @@
 
 .contacts-hero__description {
     margin: 18px 0 0;
-
     color: #273d40;
     font-size: 17px;
 }
 
 .contacts-hero__decor {
     position: relative;
-
     width: 330px;
     height: 150px;
 }
@@ -84,7 +72,6 @@
     position: absolute;
     right: 150px;
     bottom: 8px;
-
     width: 88px;
     height: auto;
 }
@@ -93,10 +80,8 @@
     position: absolute;
     right: 12px;
     bottom: 0;
-
     width: 112px;
     height: auto;
-
     transform: rotate(12deg);
 }
 
@@ -104,18 +89,14 @@
     display: grid;
     grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
     gap: 22px;
-
     margin-top: 34px;
 }
 
 .contacts-info,
 .contacts-map {
     position: relative;
-
     min-height: 500px;
-
     overflow: hidden;
-
     border: 1px solid rgba(23, 50, 58, 0.13);
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.28);
@@ -125,7 +106,6 @@
     display: flex;
     flex-direction: column;
     gap: 28px;
-
     padding: 34px 30px;
 }
 
@@ -133,21 +113,16 @@
     display: flex;
     align-items: flex-start;
     gap: 16px;
-
     i {
         display: flex;
         align-items: center;
         justify-content: center;
-
         flex: 0 0 44px;
         width: 44px;
         height: 44px;
-
         border-radius: 50%;
-
         color: #fff;
         background: #08758d;
-
         font-size: 20px;
     }
 
@@ -158,9 +133,7 @@
 
     strong {
         display: block;
-
         margin-bottom: 6px;
-
         color: #08627a;
         font-size: 14px;
         font-weight: 700;
@@ -169,10 +142,8 @@
     a,
     p {
         display: block;
-
         max-width: 240px;
         margin: 0;
-
         color: #273d40;
         font-size: 15px;
         line-height: 1.5;
@@ -188,7 +159,6 @@
     display: flex;
     flex-direction: column;
     gap: 13px;
-
     margin-top: auto;
     padding-top: 4px;
 
@@ -206,17 +176,12 @@
         display: flex;
         align-items: center;
         justify-content: center;
-
         width: 38px;
         height: 38px;
-
         border-radius: 50%;
-
         color: #fff;
         background: #08758d;
-
         text-decoration: none;
-
         transition:
             background-color 0.2s ease,
             transform 0.2s ease;
@@ -233,11 +198,9 @@
 
     iframe {
         display: block;
-
         width: 100%;
         height: 100%;
         min-height: 500px;
-
         border: 0;
     }
 }
@@ -246,32 +209,24 @@
     position: absolute;
     right: 30px;
     top: 50%;
-
     display: flex;
     align-items: center;
     gap: 12px;
-
     padding: 13px 18px 13px 13px;
-
     border-radius: 10px;
     background: #fff;
     box-shadow: 0 8px 24px rgba(23, 50, 58, 0.18);
-
     transform: translateY(-50%);
 
     i {
         display: flex;
         align-items: center;
         justify-content: center;
-
         width: 42px;
         height: 52px;
-
         color: #fff;
         background: #08758d;
-
         border-radius: 50% 50% 50% 0;
-
         font-size: 22px;
         transform: rotate(-45deg);
 
@@ -299,7 +254,6 @@
 
 .contacts-question {
     padding: 38px 0;
-
     color: #fff;
     background: #08758d;
 }
@@ -309,12 +263,9 @@
     grid-template-columns: 0.75fr 1.25fr;
     gap: 52px;
     align-items: center;
-
     min-height: 330px;
     padding: 38px 42px;
-
     overflow: hidden;
-
     border-radius: 18px;
     background:
         radial-gradient(
@@ -332,13 +283,11 @@
 
 .contacts-question__content {
     position: relative;
-
     height: 100%;
     padding-bottom: 50px;
 
     h2 {
         margin: 0 0 18px;
-
         color: #fff;
         font-family: Georgia, 'Times New Roman', serif;
         font-size: 42px;
@@ -349,9 +298,7 @@
 
     p {
         max-width: 240px;
-
         margin: 0;
-
         color: rgba(255, 255, 255, 0.8);
         font-size: 15px;
         line-height: 1.6;
@@ -362,7 +309,6 @@
     position: absolute;
     left: -12px;
     bottom: -28px;
-
     width: 190px;
     height: auto;
 }
@@ -375,16 +321,12 @@
     input,
     textarea {
         width: 100%;
-
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 10px;
         outline: 0;
-
         color: #fff;
         background: rgba(255, 255, 255, 0.2);
-
         font: inherit;
-
         &::placeholder {
             color: rgba(255, 255, 255, 0.82);
         }
@@ -403,7 +345,6 @@
     textarea {
         min-height: 108px;
         padding: 15px 16px;
-
         resize: vertical;
     }
 }
@@ -424,16 +365,12 @@
         align-items: center;
         justify-content: center;
         gap: 14px;
-
         min-height: 48px;
         padding: 0 24px;
-
         border: 0;
         border-radius: 24px;
-
         color: #08627a;
         background: #fff;
-
         font: inherit;
         font-weight: 600;
         cursor: pointer;
@@ -452,9 +389,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-
         max-width: 240px;
-
         color: rgba(255, 255, 255, 0.74);
         font-size: 11px;
         line-height: 1.4;
@@ -473,9 +408,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
-
     padding: 24px 26px;
-
     border: 1px solid rgba(23, 50, 58, 0.08);
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.4);
@@ -512,6 +445,27 @@
     span {
         font-weight: 400;
     }
+}
+
+.contacts-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.contacts-alert--success {
+    color: #176b45;
+    background: #dff5e8;
+}
+
+.contacts-alert--error {
+    color: #9b3030;
+    background: #fde4e4;
 }
 
 @media (max-width: 1000px) {

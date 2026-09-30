@@ -1,10 +1,29 @@
 @extends('layouts.app')
 
 @section('title', 'Контакты — Aquashoes.uz')
-
 @section('description', 'Свяжитесь с Aquashoes.uz. Адрес, телефон, email и время работы.')
 
 @section('content')
+
+    @if (session('success'))
+        <div class="contacts-alert contacts-alert--success">
+            <i class="bi bi-check-circle"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="contacts-alert contacts-alert--error">
+            <i class="bi bi-exclamation-circle"></i>
+
+            <div>
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <main class="contacts-page" id="main-content">
         <section class="contacts-hero">
             <div class="container">
